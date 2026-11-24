@@ -10,6 +10,8 @@ import re
 
 from crossword.ports.word_list_port import WordListPort
 
+_LEADING_UPPERCASE = re.compile(r"[A-Z]+")
+
 
 class FlatFileWordListAdapter(WordListPort):
     """
@@ -33,6 +35,10 @@ class FlatFileWordListAdapter(WordListPort):
         """
         Load words from an ASCII text file (one word per line).
 
+        On each line only the leading run of consecutive uppercase letters
+        is read; reading stops at the first other character (e.g. a comma).
+        Lines that do not start with an uppercase letter are ignored.
+
         Args:
             file_path: Path to text file containing words
 
@@ -41,7 +47,11 @@ class FlatFileWordListAdapter(WordListPort):
         """
         try:
             with open(file_path, "r", encoding="ascii") as handle:
-                words = {line.strip().lower() for line in handle if line.strip()}
+                words = set()
+                for line in handle:
+                    match = _LEADING_UPPERCASE.match(line)
+                    if match:
+                        words.add(match.group().lower())
         except (OSError, UnicodeDecodeError) as exc:
             raise Exception(f"Failed to load words from file: {exc}")
         self._build_index(words)

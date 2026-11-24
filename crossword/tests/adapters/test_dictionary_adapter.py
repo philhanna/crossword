@@ -91,7 +91,7 @@ class TestFlatFileWordListAdapter:
 
     def test_load_from_ascii_file(self, tmp_path):
         word_file = tmp_path / "words.txt"
-        word_file.write_text("Delta\necho\n\necho\nFoxtrot\n", encoding="ascii")
+        word_file.write_text("DELTA\nECHO,5\n\nECHO\nFOXTROT;x\nlower\n", encoding="ascii")
 
         adapter = FlatFileWordListAdapter()
         adapter.load_from_file(str(word_file))
