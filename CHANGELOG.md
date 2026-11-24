@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
+## [6.5.0] - 2026-11-24
+
+### Added
+
+- Autofill: fill incomplete words from the word list
+- Design document for autofill
+
+### Changed
+
+- Word-list loading reads only the leading uppercase letters of each line
+
 ## [6.4.1] - 2026-11-17
 
 ### Changed
