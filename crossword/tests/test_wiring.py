@@ -13,7 +13,7 @@ from crossword.tests import TestPuzzle
 def temp_word_file():
     """Create a temporary word-list text file with a handful of words."""
     fd, path = tempfile.mkstemp(suffix=".txt")
-    os.write(fd, b"delta\necho\nfoxtrot\n")
+    os.write(fd, b"DELTA\nECHO\nFOXTROT\n")
     os.close(fd)
     yield path
     try:
