@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
+## [6.5.3] - 2026-12-09
+
+### Changed
+
+- Refactored the solver and solved PDF exporters to share one layout
+- Moved the puzzle API response into its own module
+- Moved clue clearing, history clearing and longest-word counts from the
+  puzzle use cases into the `Puzzle` class
+
+### Fixed
+
+- Word-list wiring test used lowercase words, which the loader skips
+
 ## [6.5.1] - 2026-12-09
 
 ### Changed
@@ -444,6 +457,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.5.3]: https://github.com/philhanna/crossword/compare/6.5.2...6.5.3
 [6.5.1]: https://github.com/philhanna/crossword/compare/6.5.0...6.5.1
 [6.5.0]: https://github.com/philhanna/crossword/compare/6.4.1...6.5.0
 [6.4.1]: https://github.com/philhanna/crossword/compare/6.4.0...6.4.1
