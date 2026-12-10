@@ -438,3 +438,36 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.5.0]: https://github.com/philhanna/crossword/compare/6.4.1...6.5.0
+[6.4.1]: https://github.com/philhanna/crossword/compare/6.4.0...6.4.1
+[6.4.0]: https://github.com/philhanna/crossword/compare/6.3.1...6.4.0
+[6.3.1]: https://github.com/philhanna/crossword/compare/6.3.0...6.3.1
+[6.3.0]: https://github.com/philhanna/crossword/compare/6.2.0...6.3.0
+[6.2.0]: https://github.com/philhanna/crossword/compare/6.1.4...6.2.0
+[6.1.4]: https://github.com/philhanna/crossword/compare/8e85df2...6.1.4
+[6.1.3]: https://github.com/philhanna/crossword/compare/6.1.2...8e85df2
+[6.1.2]: https://github.com/philhanna/crossword/compare/6.1.1...6.1.2
+[6.1.1]: https://github.com/philhanna/crossword/compare/6.1.0...6.1.1
+[6.1.0]: https://github.com/philhanna/crossword/compare/6.0.0...6.1.0
+[6.0.0]: https://github.com/philhanna/crossword/compare/5.10.1...6.0.0
+[5.10.1]: https://github.com/philhanna/crossword/compare/5.10.0...5.10.1
+[5.10.0]: https://github.com/philhanna/crossword/compare/5.9.0...5.10.0
+[5.9.0]: https://github.com/philhanna/crossword/compare/5.8.2...5.9.0
+[5.8.2]: https://github.com/philhanna/crossword/compare/5.8.1...5.8.2
+[5.8.1]: https://github.com/philhanna/crossword/compare/5.8.0...5.8.1
+[5.8.0]: https://github.com/philhanna/crossword/compare/5.7.0...5.8.0
+[5.7.0]: https://github.com/philhanna/crossword/compare/5.6.5...5.7.0
+[5.6.5]: https://github.com/philhanna/crossword/compare/5.6.4...5.6.5
+[5.6.4]: https://github.com/philhanna/crossword/compare/5.6.3...5.6.4
+[5.6.3]: https://github.com/philhanna/crossword/compare/5.6.2...5.6.3
+[5.6.2]: https://github.com/philhanna/crossword/compare/5.6.1...5.6.2
+[5.6.1]: https://github.com/philhanna/crossword/compare/5.6.0...5.6.1
+[5.6.0]: https://github.com/philhanna/crossword/compare/5.5.1...5.6.0
+[5.5.1]: https://github.com/philhanna/crossword/compare/5.5.0...5.5.1
+[5.5.0]: https://github.com/philhanna/crossword/compare/5.4.0...5.5.0
+[5.4.0]: https://github.com/philhanna/crossword/compare/5.3.2...5.4.0
+[5.3.2]: https://github.com/philhanna/crossword/compare/5.3.0...5.3.2
+[5.3.0]: https://github.com/philhanna/crossword/compare/5.2.0...5.3.0
+[5.2.0]: https://github.com/philhanna/crossword/compare/5.1.0...5.2.0
+[5.1.0]: https://github.com/philhanna/crossword/compare/5.0.0...5.1.0
+[5.0.0]: https://github.com/philhanna/crossword/compare/51203df...5.0.0
