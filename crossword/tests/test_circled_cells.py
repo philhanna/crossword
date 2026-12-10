@@ -13,7 +13,7 @@ from crossword.adapters.solved_pdf_export_adapter import SolvedPdfExportAdapter
 from crossword.adapters.solver_pdf_export_adapter import SolverPdfExportAdapter
 from crossword.domain.to_svg import GridToSVG, PuzzleToSVG
 from crossword.http_server.main import create_app
-from crossword.http_server.puzzle_routes import _puzzle_response
+from crossword.http_server.puzzle_response import puzzle_response
 from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
 
 
@@ -200,7 +200,7 @@ class TestToggleCircleRoute:
 
     def test_puzzle_response_marks_circled_squares(self, puzzle):
         puzzle.toggle_circle(2, 3)
-        cells = _puzzle_response(puzzle)["puzzle"]["cells"]
+        cells = puzzle_response(puzzle)["puzzle"]["cells"]
         assert cells[(2 - 1) * 5 + (3 - 1)]["circled"] is True
         assert "circled" not in cells[(2 - 1) * 5 + (2 - 1)]
 

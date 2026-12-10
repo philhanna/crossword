@@ -113,7 +113,7 @@ class Puzzle:
             old_value = word.get_text()
             if old_value != new_value:
                 if check_duplicates:
-                    texts_before = self._all_word_texts()
+                    texts_before = self.word_texts()
                     word.set_text(text)
                     try:
                         self._check_for_duplicates(word, texts_before)
@@ -124,7 +124,21 @@ class Puzzle:
                 self.undo_stack.append(undoable)
         word.set_text(text)
 
-    def _all_word_texts(self) -> dict[tuple[int, str], str]:
+    def clear_clues_of_incomplete_words(self) -> None:
+        """ Drops the clue of every word that is not completely filled """
+        for word in self._all_words():
+            if not word.is_complete():
+                word.set_clue(None)
+
+    def clear_clues_of_changed_words(
+            self, texts_before: dict[tuple[int, str], str]) -> None:
+        """ Drops the clue of every word whose text differs from texts_before """
+        for word in self._all_words():
+            key = (word.seq, word.direction)
+            if key in texts_before and word.get_text() != texts_before[key]:
+                word.set_clue(None)
+
+    def word_texts(self) -> dict[tuple[int, str], str]:
         """ Maps (seq, direction) to the current text of every word """
         return {(w.seq, w.direction): w.get_text() for w in self._all_words()}
 
@@ -249,7 +263,7 @@ class Puzzle:
                     f"Swapping would change {other.location}, which is locked")
 
         before = [self._snapshot(w) for w in [word_a, word_b] + crossing]
-        texts_before = self._all_word_texts()
+        texts_before = self.word_texts()
         clue_a, clue_b = word_a.get_clue(), word_b.get_clue()
 
         word_a.set_locked(False)
@@ -402,6 +416,14 @@ class Puzzle:
         """ Returns a list of word lengths and words of that length """
         return self.grid.get_word_lengths()
 
+    def get_longest_word_counts(self, limit: int = 2) -> list[tuple[int, int]]:
+        """ Returns (length, number of words) for the longest word lengths """
+        word_lengths = self.get_word_lengths()
+        return [
+            (length, len(word_lengths[length]["alist"]) + len(word_lengths[length]["dlist"]))
+            for length in sorted(word_lengths, reverse=True)[:limit]
+        ]
+
     def symmetric_point(self, r: int, c: int) -> tuple[int, int] | None:
         return self.grid.symmetric_point(r, c)
 
@@ -412,6 +434,13 @@ class Puzzle:
 
     def enter_puzzle_mode(self) -> None:
         self.last_mode = "puzzle"
+        self.undo_stack = []
+        self.redo_stack = []
+
+    def clear_history(self) -> None:
+        """ Empties the undo and redo stacks of both modes """
+        self.grid_undo_stack = []
+        self.grid_redo_stack = []
         self.undo_stack = []
         self.redo_stack = []
 

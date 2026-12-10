@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from crossword.http_server.main import create_app, iter_routes, run_http_server
-from crossword.http_server.puzzle_routes import _puzzle_response
+from crossword.http_server.puzzle_response import puzzle_response
 from crossword.ports.definition_port import DefinitionNotFound
 from crossword.ports.persistence_port import (
     PersistenceError, PuzzleExistsError, PuzzleNotFoundError,
@@ -149,7 +149,7 @@ class TestPuzzleRoutes:
         puzzle.enter_grid_mode()
         puzzle.grid_undo_stack = ["old"]
 
-        response = _puzzle_response(puzzle)
+        response = puzzle_response(puzzle)
 
         assert response["mode"] == "grid"
         assert response["grid_can_undo"] is True

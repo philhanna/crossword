@@ -190,11 +190,8 @@ class PuzzleUseCases:
             raise ValueError("comment must not be empty")
         validate_public_name("puzzle", new_name)
         puzzle = self.persistence.load_puzzle(user_id, source_name)
-        puzzle.grid_undo_stack = []
-        puzzle.grid_redo_stack = []
-        puzzle.undo_stack = []
-        puzzle.redo_stack = []
-        self._clear_clues_of_incomplete_words(puzzle)
+        puzzle.clear_history()
+        puzzle.clear_clues_of_incomplete_words()
         self.persistence.save_puzzle(user_id, new_name, puzzle)
         self._auto_set_state_on_save(user_id, new_name, puzzle, comment=comment)
         return puzzle
@@ -360,10 +357,7 @@ class PuzzleUseCases:
         """
         working_name = f"__wc__{name}__{uuid.uuid4().hex[:8]}"
         puzzle = self.persistence.load_puzzle(user_id, name)
-        puzzle.grid_undo_stack = []
-        puzzle.grid_redo_stack = []
-        puzzle.undo_stack = []
-        puzzle.redo_stack = []
+        puzzle.clear_history()
         self.persistence.save_puzzle(user_id, working_name, puzzle)
         return working_name
 
@@ -395,10 +389,7 @@ class PuzzleUseCases:
             )
         working_name = f"__wc__{name}__{uuid.uuid4().hex[:8]}"
         puzzle = Puzzle.from_json(content)
-        puzzle.grid_undo_stack = []
-        puzzle.grid_redo_stack = []
-        puzzle.undo_stack = []
-        puzzle.redo_stack = []
+        puzzle.clear_history()
         self.persistence.save_puzzle(user_id, working_name, puzzle)
         return working_name
 
@@ -483,9 +474,9 @@ class PuzzleUseCases:
         if letter_upper != ' ' and not letter_upper.isalpha():
             raise ValueError(f"Letter must be A-Z or space, got {repr(letter)}")
 
-        texts_before = self._word_texts(puzzle)
+        texts_before = puzzle.word_texts()
         puzzle.set_cell(r, c, letter_upper)
-        self._clear_clues_of_changed_words(puzzle, texts_before)
+        puzzle.clear_clues_of_changed_words(texts_before)
         self.persistence.save_puzzle(user_id, name, puzzle)
         return puzzle
 
@@ -539,10 +530,7 @@ class PuzzleUseCases:
                 differ, a locked crossing word would change, or the swap
                 would create a duplicate word
         """
-        dir_lower = direction.lower()
-        if dir_lower not in ("across", "down"):
-            raise ValueError(f"Direction must be 'across' or 'down', got {repr(direction)}")
-        word_dir = Word.ACROSS if dir_lower == "across" else Word.DOWN
+        word_dir = self._parse_direction(direction)
 
         def mutate(puzzle):
             if puzzle.last_mode == "grid":
@@ -570,16 +558,7 @@ class PuzzleUseCases:
         """
         puzzle = self.persistence.load_puzzle(user_id, name)
 
-        if direction.lower() == "across":
-            if seq not in puzzle.across_words:
-                raise ValueError(f"No across word at {seq}")
-            return puzzle.across_words[seq]
-        elif direction.lower() == "down":
-            if seq not in puzzle.down_words:
-                raise ValueError(f"No down word at {seq}")
-            return puzzle.down_words[seq]
-        else:
-            raise ValueError(f"Direction must be 'across' or 'down', got {repr(direction)}")
+        return self._find_word(puzzle, seq, direction)
 
     def set_word_clue(self, user_id: int, name: str, seq: int, direction: str,
                       clue: str, text: str = None, locked: bool = None) -> Puzzle:
@@ -611,20 +590,9 @@ class PuzzleUseCases:
         if text is not None:
             self._invalidate_fill_order(user_id, name)
         puzzle = self.persistence.load_puzzle(user_id, name)
-        dir_lower = direction.lower()
-
-        if dir_lower == "across":
-            if seq not in puzzle.across_words:
-                raise ValueError(f"No across word at {seq}")
-        elif dir_lower == "down":
-            if seq not in puzzle.down_words:
-                raise ValueError(f"No down word at {seq}")
-        else:
-            raise ValueError(f"Direction must be 'across' or 'down', got {repr(direction)}")
-
-        word_dir = Word.ACROSS if dir_lower == "across" else Word.DOWN
-        word = puzzle.get_word(seq, word_dir)
-        texts_before = self._word_texts(puzzle)
+        word = self._find_word(puzzle, seq, direction)
+        word_dir = word.direction
+        texts_before = puzzle.word_texts()
 
         # If the text is actually changing and the word is currently locked,
         # unlock it first so the cell writes below aren't silently dropped by
@@ -643,32 +611,29 @@ class PuzzleUseCases:
             puzzle.set_locked(seq, word_dir, locked)
 
         # Crossing words whose letters just changed no longer match their clues
-        self._clear_clues_of_changed_words(puzzle, texts_before)
+        puzzle.clear_clues_of_changed_words(texts_before)
 
         word.set_clue(clue if word.is_complete() else None)
 
         self.persistence.save_puzzle(user_id, name, puzzle)
         return puzzle
 
-    @staticmethod
-    def _word_texts(puzzle: Puzzle) -> dict:
-        words = list(puzzle.across_words.values()) + list(puzzle.down_words.values())
-        return {(w.seq, w.direction): w.get_text() for w in words}
+    def _find_word(self, puzzle: Puzzle, seq: int, direction: str) -> Word:
+        """Return the numbered word in the named direction, or raise ValueError."""
+        word_dir = self._parse_direction(direction)
+        word = puzzle.get_word(seq, word_dir)
+        if word is None:
+            raise ValueError(f"No {direction.lower()} word at {seq}")
+        return word
 
     @staticmethod
-    def _clear_clues_of_incomplete_words(puzzle: Puzzle) -> None:
-        words = list(puzzle.across_words.values()) + list(puzzle.down_words.values())
-        for w in words:
-            if not w.is_complete():
-                w.set_clue(None)
-
-    @staticmethod
-    def _clear_clues_of_changed_words(puzzle: Puzzle, texts_before: dict) -> None:
-        words = list(puzzle.across_words.values()) + list(puzzle.down_words.values())
-        for w in words:
-            key = (w.seq, w.direction)
-            if key in texts_before and w.get_text() != texts_before[key]:
-                w.set_clue(None)
+    def _parse_direction(direction: str) -> str:
+        """Translate 'across' or 'down' into the Word direction constant."""
+        directions = {"across": Word.ACROSS, "down": Word.DOWN}
+        word_dir = directions.get(direction.lower())
+        if word_dir is None:
+            raise ValueError(f"Direction must be 'across' or 'down', got {repr(direction)}")
+        return word_dir
 
     def clear_unlocked(self, user_id: int, name: str) -> Puzzle:
         """
@@ -763,13 +728,13 @@ class PuzzleUseCases:
         dropped, except when restoring a whole-puzzle clear (which restores
         the clues itself). The edited word keeps its own clue."""
         op = stack[-1]
-        texts_before = self._word_texts(puzzle)
+        texts_before = puzzle.word_texts()
         step()
         if op[0] in ('clear', 'autofill'):
             return
         if op[0] == 'text':
             texts_before.pop((op[1], op[2]), None)
-        self._clear_clues_of_changed_words(puzzle, texts_before)
+        puzzle.clear_clues_of_changed_words(texts_before)
 
     def get_puzzle_stats(self, user_id: int, name: str) -> dict:
         """
@@ -849,11 +814,10 @@ class PuzzleUseCases:
         name = summary["name"]
         puzzle = self.persistence.load_puzzle(user_id, name)
 
-        wlens = puzzle.get_word_lengths()
-        top_lengths = []
-        for wlen in sorted(wlens.keys(), reverse=True)[:2]:
-            count = len(wlens[wlen]["alist"]) + len(wlens[wlen]["dlist"])
-            top_lengths.append({"length": wlen, "count": count})
+        top_lengths = [
+            {"length": length, "count": count}
+            for length, count in puzzle.get_longest_word_counts()
+        ]
 
         return {
             "name": name,
@@ -893,10 +857,8 @@ class PuzzleUseCases:
         svgstr = svg.generate_xml()
 
         heading_parts = [f"{puzzle.get_word_count()} words"]
-        wlens = puzzle.get_word_lengths()
-        for wlen in sorted(wlens.keys(), reverse=True)[:2]:
-            total = len(wlens[wlen]['alist']) + len(wlens[wlen]['dlist'])
-            heading_parts.append(f"{wlen}-letter: {total}")
+        for length, count in puzzle.get_longest_word_counts():
+            heading_parts.append(f"{length}-letter: {count}")
         heading = f"{name} ({', '.join(heading_parts)})"
 
         return {

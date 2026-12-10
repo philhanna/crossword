@@ -28,11 +28,11 @@ white ones. Word numbers are drawn afterwards by `generate_word_numbers()`.
 There are two subclasses:
 
 - `GridToSVG` draws an empty grid. It is used by the **Solver PDF**
-  ([solver_pdf_export_adapter.py:50](../crossword/adapters/solver_pdf_export_adapter.py#L50)).
+  ([solver_pdf_export_adapter.py:17](../crossword/adapters/solver_pdf_export_adapter.py#L17)).
   Note that it is handed `puzzle.grid`, not the puzzle, so it can't see
   anything that is stored on the puzzle.
 - `PuzzleToSVG` also draws the letters. It is used by the **Solution PDF**
-  ([solved_pdf_export_adapter.py:48](../crossword/adapters/solved_pdf_export_adapter.py#L48)),
+  ([solved_pdf_export_adapter.py:17](../crossword/adapters/solved_pdf_export_adapter.py#L17)),
   the **New York Times** PDF
   ([nytimes_export_adapter.py:74](../crossword/adapters/nytimes_export_adapter.py#L74)),
   and the dashboard thumbnail
@@ -42,8 +42,8 @@ There are two subclasses:
 **Browser: `buildPuzzleSvg()` in [grid-svg.js](../frontend/static/js/svg/grid-svg.js#L7).**
 It builds the editor grid from the API response, in both Puzzle mode and
 Grid mode. (There is also a `buildGridSvg()` in the same file, but nothing
-calls it.) The data it reads comes from `_puzzle_response()`
-([puzzle_routes.py:302](../crossword/http_server/puzzle_routes.py#L302)),
+calls it.) The data it reads comes from `puzzle_response()`
+([puzzle_response.py:7](../crossword/http_server/puzzle_response.py#L7)),
 which sends `puzzle.cells` as a map from square index to
 `{number?, letter?}`.
 
@@ -144,12 +144,12 @@ PUT /api/puzzles/{name}/cells/{r}/{c}/circle
 
 This sits next to the existing `PUT /api/puzzles/{name}/cells/{r}/{c}`
 (set letter). It has no body, toggles the circle, and returns the usual
-`_puzzle_response()`. A `ValueError` becomes the normal `{"error": ...}`
+`puzzle_response()`. A `ValueError` becomes the normal `{"error": ...}`
 response. Regenerate [docs/dev/endpoints.md](dev/endpoints.md) afterwards
 (it is generated, not hand-edited), and add the method to
 [docs/dev/usecases.md](dev/usecases.md).
 
-`_puzzle_response()` marks circled squares inside the existing cell map:
+`puzzle_response()` marks circled squares inside the existing cell map:
 
 ```json
 "cells": { "4": {"number": 5, "letter": "A", "circled": true} }
@@ -200,7 +200,7 @@ which is how newspaper puzzles usually draw it.
 - **Solution PDF** and **New York Times**: no change. They already use
   `PuzzleToSVG(puzzle)`, which now draws the circles.
 - **Solver PDF**: change the one line at
-  [solver_pdf_export_adapter.py:50](../crossword/adapters/solver_pdf_export_adapter.py#L50) to
+  [solver_pdf_export_adapter.py:17](../crossword/adapters/solver_pdf_export_adapter.py#L17) to
   ```python
   GridToSVG(puzzle.grid, circled_cells=puzzle.circled_cells)
   ```
@@ -284,7 +284,7 @@ puzzle-mode edit, switching into Puzzle mode clears that stack
 2. **SVG and PDFs:** `ToSVG.generate_circle()`, the `PuzzleToSVG` and
    `GridToSVG` changes, and the one-line Solver PDF change. At this point
    circles in a hand-edited puzzle show up in every PDF.
-3. **API:** the use case, the route, `"circled"` in `_puzzle_response()`,
+3. **API:** the use case, the route, `"circled"` in `puzzle_response()`,
    and the regenerated endpoint docs.
 4. **Frontend:** drawing in `buildPuzzleSvg()`, the Circle button,
    Shift+click, and the keyboard hint.
