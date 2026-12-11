@@ -30,8 +30,8 @@ machine-learning model. This design lets the app read such scores and use them
 in three ways:
 
 1. **Filter:** set a minimum score, and words below it are never used.
-1. **Rank:** suggestions show, and sort by, how good each word is.
-2. **Prefer:** autofill tries good words first.
+2. **Rank:** suggestions show, and sort by, how good each word is.
+3. **Prefer:** autofill tries good words first.
 
 It does not say where scores come from. Any program that can write a
 word-and-number file, whether it copies a published list or runs a model, works.
@@ -48,18 +48,21 @@ AAAAUTOCLUB,3
 Ocarina
 ```
 
-The loader reads each line in two steps:
+The loader reads each line in three steps:
 
-1. **The word** is the first run of consecutive letters on the line, upper or
+1. **Comments are removed.** The first `#` on the line, and everything after it,
+   is stripped off before anything else is done. A line that starts with `#`
+   is therefore empty and skipped.
+2. **The word** is the first run of consecutive letters on the line, upper or
    lower case (`[A-Za-z]+`). It is stored in lower case, as words are today. A
    line with no letters is skipped.
-1. **The score** is the first number after the word: digits, optionally
+3. **The score** is the first number after the word: digits, optionally
    followed by a decimal point and more digits (`\d+(\.\d+)?`). Anything
    between the word and the number is a delimiter, so a semicolon, a comma, a
    tab, spaces or `" - "` all work. If there is no number after the word, the
    word is **unscored**.
 
-What follows from those two rules:
+What follows from those rules:
 
 - Today's files, with one bare word per line, load as before, and every word is
   unscored.
@@ -67,8 +70,10 @@ What follows from those two rules:
   scores and does not depend on that range.
 - Nothing after the score is read, so extra columns are ignored.
 - Anything before the word is ignored too. A line such as `12. ocean 85` gives
-  the word `ocean` and the score 85, and a line such as `# comment` gives the
-  word `comment`, so the file should not contain comment lines.
+  the word `ocean` and the score 85.
+- Comments work on any line: `# my words` is skipped, and `ocean 85  # good`
+  gives `ocean` with score 85. A `#` cannot be used as a delimiter, since it
+  ends the line.
 - A minus sign is only a delimiter, so `-5` reads as 5. A score below 1 needs
   its leading zero (`0.5`), because in `.5` the point is a delimiter and the
   score reads as 5.
@@ -191,12 +196,13 @@ With pytest and a small made-up list with scores:
 - Adapter: the word is the first run of letters, in either case, and is stored
   in lower case; the score is the first number after it, whole or decimal, after
   any delimiter (`;`, `,`, tab, spaces, `" - "`); extra columns are ignored;
-  `B2B` gives `b` with score 2; a line with no letters is skipped; a line with no
-  number after the word gives an unscored word; the higher of two scores for one
-  word wins;
-  words below `min_score` are dropped; unscored words are kept even when
-  `min_score` is high; a decimal minimum works; `get_score` returns the score, and `None` for a word not
-  in the list.
+  `B2B` gives `b` with score 2; a line with no letters is skipped; a `#` ends
+  the line, so a line that starts with one is skipped, and a word or score after
+  one is not read; a line with no number after the word gives an unscored word;
+  the higher of two scores for one word wins; words below `min_score` are
+  dropped; unscored words are kept even when `min_score` is high; a decimal
+  minimum works; `get_score` returns the score, and `None` for a word not in the
+  list.
 - An existing unscored upper-case file loads exactly as before, and a
   lower-case line, which used to be skipped, is now loaded.
 - Suggestions: the result is sorted by quality, then by crossing fit; each item
