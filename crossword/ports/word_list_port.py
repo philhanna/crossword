@@ -7,6 +7,10 @@ Implementations may load the word list into memory, query a database, or fetch f
 
 from abc import ABC, abstractmethod
 
+# What a word without a score counts as where a number is needed, such as
+# ranking suggestions: the middle of the usual 0 to 100 range
+DEFAULT_SCORE = 50
+
 
 class WordListPort(ABC):
     """
@@ -32,6 +36,21 @@ class WordListPort(ABC):
 
         Raises:
             ValueError: If pattern is not a valid regex
+        """
+        pass
+
+    @abstractmethod
+    def get_score(self, word: str) -> float | None:
+        """
+        Get a word's score, a number saying how good the word is to have in a
+        grid (higher is better).
+
+        Args:
+            word: The word to look up (any case)
+
+        Returns:
+            The score, or None if the word has no score: it is unscored, or
+            not in the list. Callers that need a number use DEFAULT_SCORE.
         """
         pass
 

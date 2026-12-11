@@ -77,3 +77,16 @@ def test_put_settings_message_line_timeout_needs_no_restart(tmp_path, monkeypatc
     restart_required = settings_adapter.put_settings({"message_line_timeout_ms": "4000"})
 
     assert restart_required is False
+
+
+
+def test_min_word_score_is_a_setting_that_needs_a_restart(tmp_path, monkeypatch):
+    config_path = tmp_path / "config.yaml"
+    monkeypatch.setattr(settings_adapter, "_config_path", lambda: str(config_path))
+
+    assert settings_adapter.get_settings()["min_word_score"] == ""
+
+    restart_required = settings_adapter.put_settings({"min_word_score": "60"})
+
+    assert restart_required is True
+    assert settings_adapter.get_settings()["min_word_score"] == "60"

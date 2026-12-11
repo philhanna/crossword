@@ -10,7 +10,7 @@ Public interface:
 import re
 from crossword.domain.letter_list import regexp as letter_regexp
 from crossword.domain.word_similarity import find_duplicate
-from crossword.ports.word_list_port import WordListPort
+from crossword.ports.word_list_port import DEFAULT_SCORE, WordListPort
 
 MAX_PATTERN_LENGTH = 200
 
@@ -195,8 +195,11 @@ class WordUseCases:
         another complete word already elsewhere in the puzzle are left out.
 
         Returns:
-            List of dicts sorted by score descending:
-              [{"word": "crane", "score": 142}, ...]
+            List of dicts, best word first. Each word's quality (its score in
+            the word list, None if it has none, counted as DEFAULT_SCORE when
+            sorting) is compared first, and the crossing viability score
+            breaks ties:
+              [{"word": "crane", "score": 142, "quality": 85}, ...]
 
         Raises:
             ValueError: If input_pattern looks like regex but isn't valid,
@@ -229,9 +232,11 @@ class WordUseCases:
                     total += crosser["letter_freq"].get(letter, 0)
             return total
 
+        ranked = [{"word": c, "score": score(c), "quality": self.word_list.get_score(c)}
+                  for c in candidates]
         return sorted(
-            [{"word": c, "score": score(c)} for c in candidates],
-            key=lambda x: x["score"],
+            ranked,
+            key=lambda x: (DEFAULT_SCORE if x["quality"] is None else x["quality"], x["score"]),
             reverse=True,
         )
 

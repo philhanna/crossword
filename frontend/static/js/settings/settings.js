@@ -59,6 +59,18 @@ const SETTINGS_SCHEMA = [
     ],
   },
   {
+    key: 'min_word_score',
+    title: 'min_word_score',
+    desc: 'Lowest score a scored word in the word list may have and still be used. Unscored words are always used. Leave blank to use every word',
+    fields: [
+      {
+        key: 'min_word_score',
+        label: 'Value',
+        type: 'text',
+      },
+    ],
+  },
+  {
     key: 'log_level',
     title: 'log_level',
     desc: 'One of CRITICAL, ERROR, WARNING, INFO, DEBUG, NOTSET',

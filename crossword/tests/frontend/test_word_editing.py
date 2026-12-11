@@ -1,5 +1,7 @@
 """Typing in the grid, the word editor panel, suggestions and clues."""
 
+import re
+
 from playwright.sync_api import expect
 
 from crossword.tests.frontend.helpers import (
@@ -117,6 +119,29 @@ def test_pick_suggestion_and_clue_in_word_editor(app_page, api):
     row = page.locator(".clue-row").first
     expect(row.locator(".clue-answer")).to_have_text(word)
     expect(row.locator(".clue-text")).to_have_text("Counting frame")
+
+
+def test_suggestions_show_each_words_list_score(app_page, api):
+    page = app_page
+    open_five(page, api)
+    suggestions = {
+        "suggestions": [
+            {"word": "ocean", "score": 12, "quality": 85.5},
+            {"word": "lakes", "score": 9, "quality": None},
+        ],
+        "count": 2,
+    }
+    page.route(re.compile(r"/words/1/across/suggestions\?"),
+               lambda route: route.fulfill(json=suggestions))
+
+    click_cell(page, 0, 0)
+    page.locator("#we-text").fill(".....")
+    page.keyboard.press("Enter")
+
+    items = page.locator("#we-suggestion-list li")
+    expect(items).to_have_count(2)
+    expect(items.nth(0).locator(".we-quality")).to_have_text("85.5")
+    expect(items.nth(1).locator(".we-quality")).to_have_count(0)
 
 
 def test_double_click_suggestion_applies_it(app_page, api):

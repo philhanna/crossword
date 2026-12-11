@@ -6,6 +6,7 @@ ready for HTTP handlers or CLI commands to call.
 """
 
 import logging
+import math
 
 from crossword.adapters.random_grid_generator_adapter import RandomGridGeneratorAdapter
 from crossword.adapters.xd_grid_generator_adapter import XdGridGeneratorAdapter
@@ -69,6 +70,7 @@ def make_app(config=None):
         config: Dict with optional keys 'dbfile' and 'word_file'
                 (or None to use the platform default config path).
                 If 'word_file' is omitted, the word list starts empty.
+                'min_word_score' leaves out scored words below it.
 
     Returns:
         AppContainer instance with all use cases ready to use
@@ -109,9 +111,10 @@ def make_app(config=None):
 
     # Word list adapter — flat file only
     word_file = config.get("word_file")
+    min_word_score = _min_word_score(config)
     word_adapter = FlatFileWordListAdapter()
     if word_file:
-        word_adapter.load_from_file(word_file)
+        word_adapter.load_from_file(word_file, min_score=min_word_score)
 
     # Export adapters
     acrosslite_adapter = AcrossLiteExportAdapter(author_name=config.get("author_name"))
@@ -141,7 +144,7 @@ def make_app(config=None):
     grid_generator = XdGridGeneratorAdapter(xdfile) if xdfile else RandomGridGeneratorAdapter()
 
     word_uc = WordUseCases(word_adapter)
-    autofill_uc = AutofillUseCases(word_adapter)
+    autofill_uc = AutofillUseCases(word_adapter, min_word_score=min_word_score)
     puzzle_uc = PuzzleUseCases(persistence, word_uc=word_uc, grid_generator=grid_generator,
                                autofill_uc=autofill_uc)
     export_uc = ExportUseCases(persistence, acrosslite_adapter, xml_adapter, nytimes_adapter, solver_pdf_adapter, solved_pdf_adapter, puz_export_adapter, xd_export_adapter, ipuz_export_adapter)
@@ -169,3 +172,22 @@ def make_app(config=None):
 
     return AppContainer(puzzle_uc, word_uc, export_uc, import_uc,
                         definition_uc=definition_uc, config=config, compare_uc=compare_uc)
+
+
+def _min_word_score(config):
+    """The config's min_word_score as a number; 0 (keep every word) if absent.
+
+    The settings page saves values as text, so a string such as "60" is fine.
+    """
+    value = config.get("min_word_score")
+    if value in (None, ""):
+        return 0
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        score = float(value)
+        if not math.isfinite(score):
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ValueError(f"config['min_word_score'] must be a number, not {value!r}")
+    return score

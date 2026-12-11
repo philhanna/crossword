@@ -5,7 +5,21 @@ Covers [issue #250](https://github.com/philhanna/crossword/issues/250):
 
 ## Status
 
-Proposed. Nothing here is built yet.
+Implemented. Where the result differs from the plan below:
+
+- **`get_score` returns `None` for any word without a score,** whether it is
+  unscored or not in the list, rather than only for words not in the list. The
+  port module has a constant, `DEFAULT_SCORE` (50), that callers use where a
+  number is needed. Showing nothing for an unscored word in the suggestion list
+  needed that distinction.
+- **The quality number is shown at the right edge** of each suggestion row, in
+  green, and only for words that have a score.
+- **Speed.** On the 438,000-word sample list with random scores, autofill
+  filled the same 11×11 and 15×15 grids about as often, and as quickly, as it
+  does with no scores (10 of 12 and 6 of 12 against 10 of 12 and 5 of 12, mean
+  1.8 s and 6.6 s for both).
+- **The wiki** (Configuration and Using suggestions) describes the setting and
+  the quality number.
 
 ## The problem this solves
 
@@ -147,13 +161,14 @@ This fits the existing ports-and-adapters layout.
 
 | Layer | Change |
 |---|---|
-| Port | [word_list_port.py](../../crossword/ports/word_list_port.py): a new abstract method `get_score(word)` returning the word's score as a number, `None` if the word is not in the list. Existing methods keep their meaning. |
-| Adapter | [flat_file_word_list_adapter.py](../../crossword/adapters/flat_file_word_list_adapter.py): `load_from_file(path, min_score=0)` reads the word and the optional score as described above, drops scored words below `min_score`, and remembers each word's score as a number. Unscored words are stored with no score and report 50 where a number is needed for ranking. |
+| Port | [word_list_port.py](../../crossword/ports/word_list_port.py): a new abstract method `get_score(word)` returning the word's score as a number, `None` if it has none (see *Status*). Existing methods keep their meaning. |
+| Adapter | [flat_file_word_list_adapter.py](../../crossword/adapters/flat_file_word_list_adapter.py): `load_from_file(path, min_score=0)` reads the word and the optional score as described above, drops scored words below `min_score`, and remembers each word's score as a number. Unscored words are stored with no score; callers count them as `DEFAULT_SCORE` (50) where a number is needed. |
 | Use case | `WordUseCases.get_ranked_suggestions` adds each word's quality to its result and sorts by it first. `AutofillUseCases` orders candidates best band first. |
 | Wiring | [wiring/__init__.py](../../crossword/wiring/__init__.py) reads `min_word_score` and passes it to `load_from_file`. |
 | Settings | `min_word_score` is added to the settings adapter's key list (and marked as needing a restart), to the Settings page, and to `samples/config.yaml`. |
 | HTTP | The ranked-suggestions response gains a `quality` number on each item, so the existing `score` field keeps its meaning and nothing that reads it breaks. |
 | Frontend | The suggestion list in [word-editor.js](../../frontend/static/js/editor/word-editor.js) shows the quality number next to the crossing bar. |
+| Autofill | `AutofillUseCases` also takes `min_word_score`, only to put the hint in its failure messages. |
 | Docs | `autofill.md` (remove "word scores" from the not-yet-done list), `usecases.md`, the wiki's Configuration page. |
 
 Adding an abstract method means every class that stands in for the port,

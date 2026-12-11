@@ -361,7 +361,7 @@ async function _fetchConstrainedSuggestions() {
             suggestions.list            = data.suggestions.map(
                 item => typeof item === 'string'
                     ? { word: item.toUpperCase(), score: null }
-                    : { word: item.word.toUpperCase(), score: item.score }
+                    : { word: item.word.toUpperCase(), score: item.score, quality: item.quality }
             );
             suggestions.constrained = true;
             suggestions.page                   = 0;
@@ -401,6 +401,7 @@ function _weRenderSuggestionList() {
     for (const item of pageItems) {
         const word  = suggestions.constrained ? item.word : item;
         const score = suggestions.constrained ? item.score : null;
+        const quality = suggestions.constrained ? item.quality : null;
         const li    = document.createElement('li');
         li.dataset.word  = word;
         li.style.cssText = 'padding:4px 8px;cursor:pointer;display:flex;align-items:center;gap:8px;border-bottom:1px solid #eee';
@@ -415,6 +416,10 @@ function _weRenderSuggestionList() {
             inner += `<span style="display:inline-block;width:60px;height:8px;background:#ddd;border-radius:3px;flex-shrink:0">` +
                      `<span style="display:block;width:${pct}%;height:100%;background:#5b9bd5;border-radius:3px"></span></span>` +
                      `<span style="font-size:11px;color:#888">${score}</span>`;
+        }
+        if (quality !== null && quality !== undefined) {
+            inner += `<span class="we-quality" title="Word list score" ` +
+                     `style="font-size:11px;color:#2a7a4b;margin-left:auto">${quality}</span>`;
         }
         li.innerHTML = inner;
         listEl.appendChild(li);

@@ -7,6 +7,7 @@ SETTINGS_KEYS = [
     'dbfile',
     'xdfile',
     'word_file',
+    'min_word_score',
     'log_level',
     'message_line_timeout_ms',
     'theme_color',
@@ -21,7 +22,7 @@ SETTINGS_KEYS = [
 # make_app() passes them to the export adapters' constructors, so exported files
 # carry the old value until the server is restarted.
 _RESTART_REQUIRED_KEYS = {
-    'host', 'port', 'log_level', 'dbfile', 'xdfile', 'word_file', 'theme_color',
+    'host', 'port', 'log_level', 'dbfile', 'xdfile', 'word_file', 'min_word_score', 'theme_color',
     'definition_provider',
     'author_name', 'author_address', 'author_email',
 }

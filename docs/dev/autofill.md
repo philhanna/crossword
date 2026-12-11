@@ -101,7 +101,9 @@ faster:
    is what the fill-priority panel uses.) Doing the hardest slot first
    means dead ends show up early, when they are cheap to back out of.
 2. **Try a word in it.** Candidates are the word-list words matching the
-   letters already there, in a random order so repeated attempts differ.
+   letters already there, in a random order so repeated attempts differ. If
+   the list has scores, the best-scoring words are tried first, in random
+   order within each band of 10 points ([word_scores.md](word_scores.md)).
 3. **Check the damage immediately.** After placing the word, every slot that
    crosses it has new letters. If any of those slots now has *zero* words
    that fit, this choice is a dead end — don't go further, take the word
@@ -196,17 +198,16 @@ Only the final write goes through the puzzle.
 - **Slow on large grids.** Mostly-empty 21×21 grids are the hard case. The
   time limit protects the user from waiting forever, and a progress or
   cancel button is listed below as a later improvement.
-- **Word quality.** The word list is just a list — it has no notion of
-  which words are common or good. Autofill may fill with legal but obscure
-  words (and will do so in random order). See below.
+- **Word quality.** An unscored word list has no notion of which words are
+  common or good, so autofill may fill with legal but obscure words, in random
+  order. A list with scores fixes this: autofill tries the best-scoring words
+  first. See [word_scores.md](word_scores.md).
 
 ## Not in the first version
 
 Each of these is a reasonable follow-up, kept out to keep the first change
 small and testable:
 
-- **Word scores.** A list with a quality score per word would let autofill
-  prefer good words and avoid junk. This needs a new word list format.
 - **Cancel button and progress.** Run the search in the background and let
   the user stop it.
 - **Preview before applying.** Show the proposed fill, with Accept / Try

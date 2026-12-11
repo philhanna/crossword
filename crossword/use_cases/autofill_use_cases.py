@@ -11,6 +11,7 @@ The search works on a scratch copy of the letters, so the real puzzle is
 changed only once, at the end, and only if every chosen word could be filled.
 """
 
+import itertools
 import random
 import time
 from dataclasses import dataclass, field
@@ -18,9 +19,13 @@ from dataclasses import dataclass, field
 from crossword.domain.area import Area
 from crossword.domain.word import Word
 from crossword.domain.word_similarity import find_duplicate
-from crossword.ports.word_list_port import WordListPort
+from crossword.ports.word_list_port import DEFAULT_SCORE, WordListPort
 
 DEFAULT_TIME_LIMIT = 10.0
+
+# Words are tried best first, but words whose scores fall in the same band of
+# this many points are tried in random order, so that a retry can differ
+SCORE_BAND_WIDTH = 10
 
 # The search restarts with a fresh random order when it has tried this many
 # words without finishing, and each restart is allowed more tries than the last.
@@ -64,11 +69,13 @@ class AutofillUseCases:
     """
     Fills the blanks of a puzzle with words from the word list.
 
-    Constructor injection: takes a WordListPort instance.
+    Constructor injection: takes a WordListPort instance, and the lowest score
+    the list was loaded with, which failure messages mention when it is set.
     """
 
-    def __init__(self, word_list: WordListPort):
+    def __init__(self, word_list: WordListPort, min_word_score: float = 0):
         self.word_list = word_list
+        self.min_word_score = min_word_score
         self._index_by_length: dict[int, _LengthIndex] = {}
 
     def autofill(self, puzzle, time_limit: float = DEFAULT_TIME_LIMIT,
@@ -106,7 +113,7 @@ class AutofillUseCases:
         if search is None:
             return result
         if not search.run():
-            result.message = search.failure_message()
+            result.message = self._with_hint(search.failure_message())
             return result
 
         result.fills = search.fills()
@@ -142,31 +149,47 @@ class AutofillUseCases:
 
         stuck = search.slot_without_candidates(blanks)
         if stuck is not None:
-            result.message = (
+            result.message = self._with_hint(
                 f"No words fit {stuck.label} as it stands "
                 f"(pattern {stuck.pattern()}).")
             return None
         return search
 
+    def _with_hint(self, message: str) -> str:
+        """Add the advice to try a lower minimum score, if one is set."""
+        if not self.min_word_score:
+            return message
+        return f"{message} A lower minimum score may help."
+
     def _index_for(self, length: int) -> "_LengthIndex":
         if length not in self._index_by_length:
             words = [w.upper() for w in self.word_list.get_matches(".*", length=length)]
             words = [w for w in words if len(w) == length and w.isascii() and w.isalpha()]
-            self._index_by_length[length] = _LengthIndex(words, length)
+            scores = {w: self._score(w) for w in words}
+
+            # Best first; the sort is stable, so equal scores stay alphabetical
+            words.sort(key=lambda w: -scores[w])
+            bands = [int(scores[w] // SCORE_BAND_WIDTH) for w in words]
+            self._index_by_length[length] = _LengthIndex(words, length, bands)
         return self._index_by_length[length]
+
+    def _score(self, word: str) -> float:
+        score = self.word_list.get_score(word)
+        return DEFAULT_SCORE if score is None else score
 
 
 class _LengthIndex:
-    """All the words of one length, with a fast way to find the ones that
-    have a given letter in a given position.
+    """All the words of one length, best score first, with a fast way to find
+    the ones that have a given letter in a given position.
 
     Each (position, letter) pair maps to a number whose binary digits mark
     which words have that letter there. Combining two such numbers with
     "and" gives the words that satisfy both, in a single step.
     """
 
-    def __init__(self, words: list[str], length: int):
+    def __init__(self, words: list[str], length: int, bands: list[int]):
         self.words = words
+        self.bands = bands
         self.everything = (1 << len(words)) - 1
         size = (len(words) + 7) // 8
         builders: dict[tuple[int, str], bytearray] = {}
@@ -187,10 +210,17 @@ class _LengthIndex:
                     break
         return bits
 
-    def pick(self, bits: int) -> list[str]:
-        """The words whose bits are set."""
+    def pick(self, bits: int, rng: random.Random) -> list[str]:
+        """The words whose bits are set, best band first and in random order
+        within each band."""
         digits = bin(bits)[:1:-1]
-        return [self.words[i] for i, d in enumerate(digits) if d == "1"]
+        chosen = [i for i, d in enumerate(digits) if d == "1"]
+        ordered = []
+        for _, group in itertools.groupby(chosen, key=self.bands.__getitem__):
+            band = [self.words[i] for i in group]
+            rng.shuffle(band)
+            ordered += band
+        return ordered
 
 
 class _Slot:
@@ -311,8 +341,7 @@ class _Search:
         chosen = min(pending, key=lambda i: (self._count(i), self.slots[i].length))
         slot = self.slots[chosen]
         index = self.indexes[slot.length]
-        candidates = index.pick(index.matching(slot.letters()))
-        self.rng.shuffle(candidates)
+        candidates = index.pick(index.matching(slot.letters()), self.rng)
 
         for word in candidates:
             self._tick()

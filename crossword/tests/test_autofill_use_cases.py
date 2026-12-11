@@ -29,9 +29,12 @@ THREE_LETTER_WORDS = """
 """.split()
 
 
-def make_word_list(words):
+def make_word_list(words, scores=None):
+    """A word list of these words; scores maps a word to its score, and words
+    not in it are unscored"""
     word_list = FlatFileWordListAdapter()
-    word_list._build_index({w.lower() for w in words})
+    word_list._build_index({w.lower() for w in words},
+                           {w.lower(): s for w, s in (scores or {}).items()})
     return word_list
 
 
@@ -304,6 +307,128 @@ class TestAutofillArea:
         autofill_uc.autofill(puzzle, seed=2, area=TOP_LEFT)
 
         assert puzzle.redo_stack == []
+
+
+# A 3x3 grid whose middle row is black: two separate words, the top and the
+# bottom row
+TWO_ROWS = [(2, 1), (2, 2), (2, 3)]
+
+
+def two_rows(top="   ", bottom="   "):
+    return make_puzzle([top, "   ", bottom], black=TWO_ROWS)
+
+
+def row_texts(puzzle):
+    """The text of the top row's word and the bottom row's"""
+    return [w.get_text() for w in puzzle.across_words.values()]
+
+
+class TestAutofillScores:
+
+    def test_uses_the_best_scoring_words(self):
+        scores = {w: 10 for w in THREE_LETTER_WORDS} | {"ace": 95, "arc": 91}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+
+        for seed in range(10):
+            puzzle = two_rows()
+            assert uc.autofill(puzzle, seed=seed).success
+            assert set(row_texts(puzzle)) == {"ACE", "ARC"}
+
+    def test_words_in_a_lower_band_are_used_when_the_top_band_is_not_enough(self):
+        scores = {w: 10 for w in THREE_LETTER_WORDS} | {"ace": 95}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+        puzzle = two_rows()
+
+        assert uc.autofill(puzzle, seed=1).success
+
+        # Only one ACE is allowed, so the other row takes a worse word
+        texts = row_texts(puzzle)
+        assert "ACE" in texts and len(set(texts)) == 2
+
+    def test_a_word_the_letters_force_is_used_whatever_its_score(self):
+        words = [w for w in THREE_LETTER_WORDS if w not in ("bed", "bet")]
+        scores = {w: 90 for w in words} | {"bee": 5}
+        uc = AutofillUseCases(make_word_list(words, scores))
+        puzzle = two_rows(top="BE ", bottom="RAT")
+
+        assert uc.autofill(puzzle, seed=1).success
+        assert puzzle.get_text(1, "A") == "BEE"
+
+    def test_equal_scores_are_tried_in_a_random_order(self):
+        scores = {w: 80 for w in THREE_LETTER_WORDS}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+        fills = set()
+
+        for seed in range(30):
+            puzzle = two_rows(bottom="RAT")
+            uc.autofill(puzzle, seed=seed)
+            fills.add(puzzle.get_text(1, "A"))
+
+        assert len(fills) > 5
+
+    def test_scores_within_a_band_are_tried_in_a_random_order(self):
+        scores = {w: 80 for w in THREE_LETTER_WORDS} | {"ace": 89.9, "ale": 80.1}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+        fills = set()
+
+        for seed in range(30):
+            puzzle = two_rows(bottom="RAT")
+            uc.autofill(puzzle, seed=seed)
+            fills.add(puzzle.get_text(1, "A"))
+
+        assert len(fills) > 5
+
+    def test_same_seed_gives_same_fill_with_scores(self):
+        scores = {w: i % 7 * 15 for i, w in enumerate(THREE_LETTER_WORDS)}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+        first, second = make_puzzle(), make_puzzle()
+
+        uc.autofill(first, seed=42)
+        uc.autofill(second, seed=42)
+
+        assert str(first) == str(second)
+
+    def test_unscored_words_count_as_the_middle_score(self):
+        # CAT has no score, so it sits in the 50s band, above the 40s
+        scores = {w: 45 for w in THREE_LETTER_WORDS if w != "cat"}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+
+        index = uc._index_for(3)
+
+        assert index.words[0] == "CAT"
+
+    def test_the_index_lists_words_best_score_first(self):
+        scores = {w: 10 for w in THREE_LETTER_WORDS} | {"zoo": 99, "zip": 98, "yes": 97}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores))
+
+        assert uc._index_for(3).words[:3] == ["ZOO", "ZIP", "YES"]
+
+    def test_failure_suggests_a_lower_minimum_score_when_one_is_set(self):
+        uc = AutofillUseCases(make_word_list(["cat", "dog", "pig"]), min_word_score=60)
+
+        result = uc.autofill(make_puzzle(), seed=1)
+
+        assert result.message.endswith("A lower minimum score may help.")
+
+    def test_a_slot_with_no_words_suggests_a_lower_minimum_score_when_one_is_set(self):
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS), min_word_score=60)
+
+        result = uc.autofill(make_puzzle(["QQ ", "   ", "   "]), seed=1)
+
+        assert "No words fit 1-Across" in result.message
+        assert result.message.endswith("A lower minimum score may help.")
+
+    def test_no_hint_without_a_minimum_score(self, autofill_uc):
+        result = autofill_uc.autofill(make_puzzle(["QQ ", "   ", "   "]), seed=1)
+
+        assert "minimum score" not in result.message
+
+    def test_no_hint_when_the_failure_is_not_about_words(self):
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS), min_word_score=60)
+
+        result = uc.autofill(make_puzzle(["RAT", "   ", "   "]), seed=1, area=Area(1, 1, 1, 3))
+
+        assert result.message == "There is nothing to fill in that area."
 
 
 class TestPuzzleUseCasesAutofill:

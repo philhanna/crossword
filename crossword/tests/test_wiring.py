@@ -95,6 +95,34 @@ class TestWordListWiring:
         app = make_app({**base_config, "word_file": temp_word_file})
         assert set(app.word_uc.get_all_words()) == {"delta", "echo", "foxtrot"}
 
+    @pytest.fixture
+    def scored_word_file(self, tmp_path):
+        path = tmp_path / "scored.txt"
+        path.write_text("OCEAN;85\nLAKE;40\nRIVER\n")
+        return str(path)
+
+    @pytest.mark.parametrize("value", [60, 60.0, "60", " 60 "])
+    def test_min_word_score_leaves_out_low_scored_words(self, base_config, scored_word_file, value):
+        app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
+
+        assert set(app.word_uc.get_all_words()) == {"ocean", "river"}
+
+    @pytest.mark.parametrize("value", [None, "", 0])
+    def test_no_min_word_score_keeps_every_word(self, base_config, scored_word_file, value):
+        app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
+
+        assert set(app.word_uc.get_all_words()) == {"ocean", "lake", "river"}
+
+    @pytest.mark.parametrize("value", ["high", True, "nan", "inf", [1]])
+    def test_invalid_min_word_score_is_rejected(self, base_config, scored_word_file, value):
+        with pytest.raises(ValueError, match=r"min_word_score'\] must be a number"):
+            make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
+
+    def test_min_word_score_is_passed_to_autofill(self, base_config, scored_word_file):
+        app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": 60})
+
+        assert app.puzzle_uc.autofill_uc.min_word_score == 60
+
     def test_empty_adapter_when_no_word_sources(self, base_config):
         """No word_file configured → adapter is empty, no exception raised"""
         app = make_app(base_config)
