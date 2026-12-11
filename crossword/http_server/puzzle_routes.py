@@ -7,10 +7,12 @@ separate entity, so its routes hang off /api/puzzles/{name}/grid.
 
 from fastapi import APIRouter
 
+from crossword.domain.area import Area
 from crossword.http_server.dependencies import Container, UserId
 from crossword.http_server.errors import ApiError, puzzle_errors
 from crossword.http_server.puzzle_response import puzzle_response
 from crossword.http_server.schemas import (
+    AutofillBody,
     CopyPuzzleBody,
     CreatePuzzleBody,
     RenamePuzzleBody,
@@ -294,13 +296,16 @@ def clear_puzzle(name: str, app: Container, user_id: UserId):
 
 
 @router.post("/api/puzzles/{name}/autofill")
-def autofill_puzzle(name: str, app: Container, user_id: UserId):
-    """Fill every incomplete word from the word list, as one undo step.
+def autofill_puzzle(name: str, app: Container, user_id: UserId,
+                    body: AutofillBody | None = None):
+    """Fill incomplete words from the word list, as one undo step: every one,
+    or those with a blank square in the area given.
 
     Answers 400 with the reason, leaving the puzzle unchanged, when no fill
     is found."""
     with puzzle_errors(name):
-        puzzle = app.puzzle_uc.autofill(user_id, name)
+        area = Area(**body.area.model_dump()) if body and body.area else None
+        puzzle = app.puzzle_uc.autofill(user_id, name, area=area)
     return puzzle_response(puzzle)
 
 

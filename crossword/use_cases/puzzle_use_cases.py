@@ -39,6 +39,7 @@ import logging
 import uuid
 
 from crossword import Grid, Puzzle, PuzzleToSVG
+from crossword.domain.area import Area
 from crossword.domain import puzzle_state as ps
 from crossword.domain.fill_priority import FillPriorityAnalyzer
 from crossword.domain.word import Word
@@ -659,7 +660,7 @@ class PuzzleUseCases:
         return puzzle
 
     def autofill(self, user_id: int, name: str, time_limit: float | None = None,
-                 seed: int | None = None) -> Puzzle:
+                 seed: int | None = None, area: Area | None = None) -> Puzzle:
         """
         Fill every incomplete word of a puzzle from the word list and save
         the result. Complete words, locked words and letters already placed
@@ -670,6 +671,8 @@ class PuzzleUseCases:
             name: Name/identifier for the puzzle
             time_limit: Seconds to search before giving up (default 10)
             seed: Random seed, to repeat a run
+            area: Fill only the words with a blank square in this part of the
+                grid; fill the whole puzzle if None
 
         Returns:
             Updated Puzzle object
@@ -683,7 +686,7 @@ class PuzzleUseCases:
         options = {} if time_limit is None else {"time_limit": time_limit}
 
         def fill(puzzle):
-            result = self.autofill_uc.autofill(puzzle, seed=seed, **options)
+            result = self.autofill_uc.autofill(puzzle, seed=seed, area=area, **options)
             if not result.success:
                 raise AutofillError(result.message)
 

@@ -56,6 +56,7 @@ frontend/
       grid-clicks.js         single click = Across, double click = Down
       keyboard.js            typing into the grid
       word-drag.js           Permute: swapping two locked words by drag and drop
+      area-fill.js           autofilling a rectangle dragged on the grid
       word-editor.js         the word editor panel and its suggestions
       clues-panel.js         the clue list and editing a clue in place
       stats-panel.js         the Stats panel
@@ -156,6 +157,19 @@ becomes a drag sets a flag so `handlePuzzleClick()` ignores the click the
 browser sends afterwards. The swap itself is `POST /api/puzzles/{name}/words/swap`,
 and the server enforces the rules (locked words, length, duplicates).
 
+### Autofill
+
+The **Autofill** button opens a menu (`showContextMenu`) with **Whole puzzle**
+and **Selected area**. The second turns on a mode, owned by
+`editor/area-fill.js`, in which dragging on the grid picks a rectangle. While
+it is on, `renderPuzzleEditorLhs()` attaches that module's drag code in place of
+the click and Permute handlers, and the Autofill button is replaced by **Fill**
+(then **Try again**) and **Cancel** (then **Done**). A capture-phase click
+listener ends the mode before any other control's action runs, or ignores the
+click while a fill is under way. The shading of squares outside the rectangle
+repeats the server's rule for which words are filled; see
+[autofill_area.md](autofill_area.md).
+
 ## Who owns which state
 
 `AppState` (in `core/state.js`) holds only what every part of the app needs:
@@ -175,6 +189,7 @@ Other modules go through the functions it exports.
 | Clue list direction, pending clue save | `editor/clues-panel.js` | (private) |
 | Click timing | `editor/grid-clicks.js` | (private) |
 | Whether Permute is on, the drag under way | `editor/word-drag.js` | `isPermuteOn()`, `stopPermute()` |
+| Area-fill mode, its rectangle and drag | `editor/area-fill.js` | `isAreaFillOn()`, `stopAreaFill()` |
 | Suggestions and their page | `editor/word-editor.js` | (private) |
 | Chooser contents and page | `ui/chooser.js` | (private) |
 | Message timeout and timer | `ui/message-line.js` | `messageLineTimeout()`, `setMessageLineTimeout()` |

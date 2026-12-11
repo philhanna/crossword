@@ -216,6 +216,9 @@ class Puzzle:
             self.get_word(seq, direction).set_text(fills[(seq, direction)])
         if changes:
             self.undo_stack.append(['autofill', changes])
+
+            # A fill that was undone must not be redone over this one
+            self.redo_stack = []
         return bool(changes)
 
     def _swap_fill_texts(self, changes: list) -> list:

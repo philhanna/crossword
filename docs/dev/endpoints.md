@@ -25,35 +25,35 @@ Modules: `puzzle_routes.py`
 
 | Method | Path | Handler |
 |--------|------|---------|
-| GET | `/api/dashboard` | [get_dashboard](../../crossword/http_server/puzzle_routes.py#L27) |
-| GET | `/api/puzzles` | [list_puzzles](../../crossword/http_server/puzzle_routes.py#L33) |
-| POST | `/api/puzzles` | [create_puzzle](../../crossword/http_server/puzzle_routes.py#L40) |
-| GET | `/api/puzzles/{name}` | [load_puzzle](../../crossword/http_server/puzzle_routes.py#L52) |
-| DELETE | `/api/puzzles/{name}` | [delete_puzzle](../../crossword/http_server/puzzle_routes.py#L60) |
-| POST | `/api/puzzles/{name}/copy` | [copy_puzzle](../../crossword/http_server/puzzle_routes.py#L68) |
-| POST | `/api/puzzles/{name}/rename` | [rename_puzzle](../../crossword/http_server/puzzle_routes.py#L79) |
-| GET | `/api/puzzles/{name}/state` | [get_puzzle_state](../../crossword/http_server/puzzle_routes.py#L88) |
-| PUT | `/api/puzzles/{name}/state` | [set_puzzle_state](../../crossword/http_server/puzzle_routes.py#L96) |
-| GET | `/api/puzzles/{name}/state/history` | [get_puzzle_state_history](../../crossword/http_server/puzzle_routes.py#L111) |
-| POST | `/api/puzzles/{name}/state/history/{history_id}/restore` | [restore_puzzle_from_history](../../crossword/http_server/puzzle_routes.py#L119) |
-| POST | `/api/puzzles/{name}/open` | [open_puzzle_for_editing](../../crossword/http_server/puzzle_routes.py#L133) |
-| POST | `/api/puzzles/{name}/mode/grid` | [switch_to_grid_mode](../../crossword/http_server/puzzle_routes.py#L141) |
-| POST | `/api/puzzles/{name}/mode/puzzle` | [switch_to_puzzle_mode](../../crossword/http_server/puzzle_routes.py#L149) |
-| PUT | `/api/puzzles/{name}/title` | [set_puzzle_title](../../crossword/http_server/puzzle_routes.py#L157) |
-| PUT | `/api/puzzles/{name}/grid/cells/{r}/{c}` | [toggle_black_cell](../../crossword/http_server/puzzle_routes.py#L165) |
-| POST | `/api/puzzles/{name}/grid/rotate` | [rotate_grid](../../crossword/http_server/puzzle_routes.py#L173) |
-| POST | `/api/puzzles/{name}/grid/generate` | [generate_grid](../../crossword/http_server/puzzle_routes.py#L181) |
-| POST | `/api/puzzles/{name}/grid/undo` | [undo_grid](../../crossword/http_server/puzzle_routes.py#L197) |
-| POST | `/api/puzzles/{name}/grid/redo` | [redo_grid](../../crossword/http_server/puzzle_routes.py#L205) |
-| PUT | `/api/puzzles/{name}/cells/{r}/{c}` | [set_cell_letter](../../crossword/http_server/puzzle_routes.py#L213) |
-| PUT | `/api/puzzles/{name}/cells/{r}/{c}/circle` | [toggle_circle](../../crossword/http_server/puzzle_routes.py#L223) |
-| POST | `/api/puzzles/{name}/undo` | [undo_puzzle](../../crossword/http_server/puzzle_routes.py#L271) |
-| POST | `/api/puzzles/{name}/redo` | [redo_puzzle](../../crossword/http_server/puzzle_routes.py#L279) |
-| POST | `/api/puzzles/{name}/clear` | [clear_puzzle](../../crossword/http_server/puzzle_routes.py#L287) |
-| POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](../../crossword/http_server/puzzle_routes.py#L295) |
-| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](../../crossword/http_server/puzzle_routes.py#L306) |
-| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](../../crossword/http_server/puzzle_routes.py#L313) |
-| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](../../crossword/http_server/puzzle_routes.py#L320) |
+| GET | `/api/dashboard` | [get_dashboard](../../crossword/http_server/puzzle_routes.py#L30) |
+| GET | `/api/puzzles` | [list_puzzles](../../crossword/http_server/puzzle_routes.py#L36) |
+| POST | `/api/puzzles` | [create_puzzle](../../crossword/http_server/puzzle_routes.py#L43) |
+| GET | `/api/puzzles/{name}` | [load_puzzle](../../crossword/http_server/puzzle_routes.py#L55) |
+| DELETE | `/api/puzzles/{name}` | [delete_puzzle](../../crossword/http_server/puzzle_routes.py#L63) |
+| POST | `/api/puzzles/{name}/copy` | [copy_puzzle](../../crossword/http_server/puzzle_routes.py#L71) |
+| POST | `/api/puzzles/{name}/rename` | [rename_puzzle](../../crossword/http_server/puzzle_routes.py#L82) |
+| GET | `/api/puzzles/{name}/state` | [get_puzzle_state](../../crossword/http_server/puzzle_routes.py#L91) |
+| PUT | `/api/puzzles/{name}/state` | [set_puzzle_state](../../crossword/http_server/puzzle_routes.py#L99) |
+| GET | `/api/puzzles/{name}/state/history` | [get_puzzle_state_history](../../crossword/http_server/puzzle_routes.py#L114) |
+| POST | `/api/puzzles/{name}/state/history/{history_id}/restore` | [restore_puzzle_from_history](../../crossword/http_server/puzzle_routes.py#L122) |
+| POST | `/api/puzzles/{name}/open` | [open_puzzle_for_editing](../../crossword/http_server/puzzle_routes.py#L136) |
+| POST | `/api/puzzles/{name}/mode/grid` | [switch_to_grid_mode](../../crossword/http_server/puzzle_routes.py#L144) |
+| POST | `/api/puzzles/{name}/mode/puzzle` | [switch_to_puzzle_mode](../../crossword/http_server/puzzle_routes.py#L152) |
+| PUT | `/api/puzzles/{name}/title` | [set_puzzle_title](../../crossword/http_server/puzzle_routes.py#L160) |
+| PUT | `/api/puzzles/{name}/grid/cells/{r}/{c}` | [toggle_black_cell](../../crossword/http_server/puzzle_routes.py#L168) |
+| POST | `/api/puzzles/{name}/grid/rotate` | [rotate_grid](../../crossword/http_server/puzzle_routes.py#L176) |
+| POST | `/api/puzzles/{name}/grid/generate` | [generate_grid](../../crossword/http_server/puzzle_routes.py#L184) |
+| POST | `/api/puzzles/{name}/grid/undo` | [undo_grid](../../crossword/http_server/puzzle_routes.py#L200) |
+| POST | `/api/puzzles/{name}/grid/redo` | [redo_grid](../../crossword/http_server/puzzle_routes.py#L208) |
+| PUT | `/api/puzzles/{name}/cells/{r}/{c}` | [set_cell_letter](../../crossword/http_server/puzzle_routes.py#L216) |
+| PUT | `/api/puzzles/{name}/cells/{r}/{c}/circle` | [toggle_circle](../../crossword/http_server/puzzle_routes.py#L226) |
+| POST | `/api/puzzles/{name}/undo` | [undo_puzzle](../../crossword/http_server/puzzle_routes.py#L274) |
+| POST | `/api/puzzles/{name}/redo` | [redo_puzzle](../../crossword/http_server/puzzle_routes.py#L282) |
+| POST | `/api/puzzles/{name}/clear` | [clear_puzzle](../../crossword/http_server/puzzle_routes.py#L290) |
+| POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](../../crossword/http_server/puzzle_routes.py#L298) |
+| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](../../crossword/http_server/puzzle_routes.py#L312) |
+| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](../../crossword/http_server/puzzle_routes.py#L319) |
+| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](../../crossword/http_server/puzzle_routes.py#L326) |
 
 ## Words
 
@@ -61,9 +61,9 @@ Modules: `puzzle_routes.py`, `word_routes.py`
 
 | Method | Path | Handler |
 |--------|------|---------|
-| POST | `/api/puzzles/{name}/words/swap` | [swap_words](../../crossword/http_server/puzzle_routes.py#L231) |
-| GET | `/api/puzzles/{name}/words/{seq}/{direction}` | [get_word_at](../../crossword/http_server/puzzle_routes.py#L243) |
-| PUT | `/api/puzzles/{name}/words/{seq}/{direction}` | [set_word_clue](../../crossword/http_server/puzzle_routes.py#L257) |
+| POST | `/api/puzzles/{name}/words/swap` | [swap_words](../../crossword/http_server/puzzle_routes.py#L234) |
+| GET | `/api/puzzles/{name}/words/{seq}/{direction}` | [get_word_at](../../crossword/http_server/puzzle_routes.py#L246) |
+| PUT | `/api/puzzles/{name}/words/{seq}/{direction}` | [set_word_clue](../../crossword/http_server/puzzle_routes.py#L260) |
 | GET | `/api/words/suggestions?pattern=` | [get_suggestions](../../crossword/http_server/word_routes.py#L14) |
 | GET | `/api/puzzles/{name}/words/{seq}/{direction}/constraints` | [get_word_constraints](../../crossword/http_server/word_routes.py#L40) |
 | GET | `/api/puzzles/{name}/words/{seq}/{direction}/suggestions` | [get_ranked_suggestions](../../crossword/http_server/word_routes.py#L48) |

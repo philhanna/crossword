@@ -17,6 +17,7 @@ from crossword.ports.persistence_port import (
     PersistenceError, PuzzleExistsError, PuzzleNotFoundError,
 )
 from crossword.tests import TestPuzzle
+from crossword.domain.area import Area
 from crossword.use_cases.autofill_use_cases import AutofillError
 
 
@@ -164,7 +165,22 @@ class TestPuzzleRoutes:
         response = client.post("/api/puzzles/demo/autofill")
 
         assert response.status_code == 200
-        container.puzzle_uc.autofill.assert_called_once_with(1, "demo")
+        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=None)
+
+    def test_autofill_passes_the_area_through(self, client, container):
+        container.puzzle_uc.autofill.return_value = TestPuzzle.create_solved_atlantic_puzzle()
+        area = {"top": 1, "left": 2, "bottom": 3, "right": 4}
+
+        response = client.post("/api/puzzles/demo/autofill", json={"area": area})
+
+        assert response.status_code == 200
+        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=Area(1, 2, 3, 4))
+
+    def test_autofill_with_an_incomplete_area_is_a_400(self, client, container):
+        response = client.post("/api/puzzles/demo/autofill", json={"area": {"top": 1}})
+
+        assert response.status_code == 400
+        container.puzzle_uc.autofill.assert_not_called()
 
     def test_autofill_failure_is_a_400_with_the_reason(self, client, container):
         container.puzzle_uc.autofill.side_effect = AutofillError("No fill found in 10 seconds.")

@@ -9,9 +9,13 @@ import { apiFetch } from '../core/api.js';
 import { escapeHtml } from '../core/dom.js';
 import { _hash } from '../core/hash.js';
 import { AppState } from '../core/state.js';
+import { showContextMenu } from '../ui/context-menu.js';
 import { askConfirm, askText } from '../ui/dialogs.js';
 import { updateMenu } from '../ui/menu.js';
 import { showMessageLine, showRequestError } from '../ui/message-line.js';
+import {
+    areaFillButtons, attachAreaDrag, isAreaFillOn, startAreaFill, stopAreaFill,
+} from './area-fill.js';
 import { renderClues, restoreCluesScroll, saveCluesScroll } from './clues-panel.js';
 import {
     cachedFillOrder, do_puzzle_fill_order, fillOrder, forgetFillOrders,
@@ -36,7 +40,7 @@ import { buildPuzzleSvg } from '../svg/grid-svg.js';
 registerActions({
     'puzzle-title': () => do_puzzle_title(),
     'puzzle-clear': () => do_puzzle_clear(),
-    'puzzle-autofill': () => do_puzzle_autofill(),
+    'puzzle-autofill': (el) => showAutofillMenu(el),
     'puzzle-permute': () => togglePermute(),
     'puzzle-undo':  () => do_puzzle_undo(),
     'puzzle-redo':  () => do_puzzle_redo(),
@@ -62,6 +66,7 @@ export function setSidebarTab(tab) {
 // puzzle is opened or closed.
 export function resetEditor() {
     stopPermute();
+    stopAreaFill();
     clearSelection();
     sidebar.tab = 'clues';
     forgetStats();
@@ -78,7 +83,10 @@ export function _currentEditorMode() {
 }
 
 export function renderPuzzleEditor() {
-    if (_currentEditorMode() !== 'puzzle') stopPermute();
+    if (_currentEditorMode() !== 'puzzle') {
+        stopPermute();
+        stopAreaFill();
+    }
     document.removeEventListener('keydown', _peKeydown);
     document.removeEventListener('mousedown', _peOutsideMousedown);
     if (_currentEditorMode() === 'puzzle') {
@@ -106,6 +114,11 @@ export function renderPuzzleEditorLhs() {
         ? `<div class="kb-hints">
              <span class="kb-hint"><kbd>Click</kbd> toggle cell</span>
              <span class="kb-hint"><kbd>Rotate</kbd> or <kbd>Generate</kbd> in toolbar</span>
+           </div>`
+        : isAreaFillOn()
+        ? `<div class="kb-hints">
+             <span class="kb-hint"><kbd>Drag</kbd> choose the area</span>
+             <span class="kb-hint"><kbd>Esc</kbd> leave</span>
            </div>`
         : _isWordEditorOpen()
         ? `<div class="kb-hints">
@@ -136,8 +149,14 @@ export function renderPuzzleEditorLhs() {
 ${clickHelp}`;
 
     const svg = document.getElementById('puzzle-svg');
-    if (svg && mode === 'puzzle') svg.addEventListener('click', handlePuzzleClick);
-    if (svg && mode === 'puzzle') attachWordDrag(svg);
+    if (svg && mode === 'puzzle') {
+        if (isAreaFillOn()) {
+            attachAreaDrag(svg);
+        } else {
+            svg.addEventListener('click', handlePuzzleClick);
+            attachWordDrag(svg);
+        }
+    }
     if (svg && mode === 'grid') svg.addEventListener('click', handleGridModeClick);
     if (mode === 'puzzle' && sw && !_isWordEditorOpen()) _focusPuzzleSvg();
     _updatePuzzleUndoRedo();
@@ -199,6 +218,21 @@ export function renderActionBar() {
         ? ' title="Permute needs two locked words of the same direction and length"' : '';
     const gridModeTitle = hasLockedWords ? ' title="Unlock all words before switching to Grid Mode"' : '';
 
+    let autofillHtml = `
+  <button id="puzzle-autofill-btn" class="ab-btn" data-action="puzzle-autofill">
+    <i class="material-icons">auto_fix_high</i><span>Autofill</span>
+  </button>`;
+    if (isAreaFillOn()) {
+        const area = areaFillButtons();
+        autofillHtml = `
+  <button id="puzzle-area-fill-btn" class="ab-btn ab-mode-active${area.canFill ? '' : ' is-disabled'}" data-action="area-fill"${area.canFill ? '' : ' disabled'}>
+    <i class="material-icons">auto_fix_high</i><span>${area.fill}</span>
+  </button>
+  <button id="puzzle-area-done-btn" class="ab-btn" data-action="area-done">
+    <i class="material-icons">close</i><span>${area.done}</span>
+  </button>`;
+    }
+
     const modeSpecific = mode === 'grid' ? `
 <div class="ab-group">
   <button class="ab-btn ab-mode-btn" data-action="puzzle-mode">Puzzle Mode</button>
@@ -235,10 +269,7 @@ export function renderActionBar() {
 <div class="ab-group ab-group-right">
   <button id="puzzle-permute-btn" class="ab-btn${permuteOn ? ' ab-mode-active' : ''}${permuteDisabled}" data-action="puzzle-permute"${permuteDisabledAttr}${permuteTitle}>
     <i class="material-icons">${permuteOn ? 'close' : 'swap_horiz'}</i><span>${permuteOn ? 'Cancel' : 'Permute'}</span>
-  </button>
-  <button id="puzzle-autofill-btn" class="ab-btn" data-action="puzzle-autofill">
-    <i class="material-icons">auto_fix_high</i><span>Autofill</span>
-  </button>
+  </button>${autofillHtml}
   <button id="puzzle-clear-btn" class="ab-btn" data-action="puzzle-clear">
     <i class="material-icons">clear_all</i><span>Clear</span>
   </button>
@@ -516,6 +547,15 @@ async function do_puzzle_clear() {
         }
         renderPuzzleEditor();
     } catch (e) { showRequestError('Error clearing puzzle', e); }
+}
+
+function showAutofillMenu(button) {
+    if (_isWordEditorOpen()) return;
+    const rect = button.getBoundingClientRect();
+    showContextMenu(rect.left, rect.bottom + 2, [
+        { label: 'Whole puzzle', onClick: () => do_puzzle_autofill() },
+        { label: 'Selected area', onClick: () => startAreaFill() },
+    ]);
 }
 
 async function do_puzzle_autofill() {

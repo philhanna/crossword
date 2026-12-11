@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 from crossword import Grid, Puzzle
 from crossword.adapters.flat_file_word_list_adapter import FlatFileWordListAdapter
+from crossword.domain.area import Area
 from crossword.use_cases import autofill_use_cases
 from crossword.use_cases.autofill_use_cases import AutofillError, AutofillUseCases
 from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
@@ -204,6 +205,105 @@ class TestAutofillFailure:
         assert not result.success
         assert "No fill found in 0 seconds" in result.message
         assert str(puzzle) == before
+
+
+# Two separate 3x3 blocks of white squares, side by side in a 7x7 grid
+TWO_BLOCKS = [(r, 4) for r in range(1, 8)] + [(4, c) for c in (1, 2, 3, 5, 6, 7)]
+TOP_LEFT = Area(1, 1, 3, 3)
+
+
+def make_blocks(rows=None):
+    return make_puzzle(rows, size=7, black=TWO_BLOCKS)
+
+
+class TestAutofillArea:
+
+    def test_fills_only_the_words_in_the_area(self, autofill_uc):
+        puzzle = make_blocks()
+
+        result = autofill_uc.autofill(puzzle, seed=1, area=TOP_LEFT)
+
+        assert result.success
+        assert all(w.is_complete() == TOP_LEFT.contains(*next(iter(w.cell_iterator())))
+                   for w in all_words(puzzle))
+
+    def test_word_running_past_the_area_is_filled_to_its_end(self, autofill_uc):
+        puzzle = make_puzzle()
+
+        result = autofill_uc.autofill(puzzle, seed=1, area=Area(1, 1, 1, 1))
+
+        assert result.success
+        assert puzzle.get_word(1, "A").is_complete()
+        assert puzzle.get_word(1, "D").is_complete()
+        assert puzzle.get_cell(2, 2) == " "
+
+    def test_crossing_words_keep_a_possible_word(self):
+        # CAT fits across the top, but no word starts with A or T
+        uc = AutofillUseCases(make_word_list(["cat", "cow"]))
+        puzzle = make_puzzle()
+        before = str(puzzle)
+
+        result = uc.autofill(puzzle, seed=1, area=Area(1, 2, 1, 2))
+
+        assert not result.success
+        assert "No fill is possible for the selected area" in result.message
+        assert str(puzzle) == before
+
+    def test_impossible_word_out_of_reach_is_ignored(self, autofill_uc):
+        puzzle = make_blocks()
+        puzzle.set_cell(1, 5, "Q")
+        puzzle.set_cell(1, 6, "Q")
+
+        assert autofill_uc.autofill(puzzle, seed=1, area=TOP_LEFT).success
+
+    def test_impossible_crossing_word_is_reported(self, autofill_uc):
+        # No word ends in TT, and row 2 is reached through 1-Down
+        puzzle = make_puzzle(["   ", " TT", "   "])
+
+        result = autofill_uc.autofill(puzzle, seed=1, area=Area(1, 1, 1, 1))
+
+        assert not result.success
+        assert "No words fit 4-Across" in result.message
+
+    def test_locked_word_out_of_reach_is_ignored(self, autofill_uc):
+        puzzle = make_blocks()
+        puzzle.set_locked(puzzle.get_numbered_cell(1, 5).seq, "A", True)
+
+        assert autofill_uc.autofill(puzzle, seed=1, area=TOP_LEFT).success
+
+    def test_locked_word_that_would_gain_a_letter_stops_the_fill(self, autofill_uc):
+        puzzle = make_puzzle()
+        puzzle.set_locked(4, "A", True)
+
+        result = autofill_uc.autofill(puzzle, seed=1, area=Area(1, 1, 1, 1))
+
+        assert not result.success
+        assert "4-Across is locked but not filled in" in result.message
+
+    def test_area_with_no_blanks_is_reported(self, autofill_uc):
+        puzzle = make_puzzle(["RAT", "   ", "   "])
+
+        # The Down words have blanks below, but none in row 1
+        result = autofill_uc.autofill(puzzle, seed=1, area=Area(1, 1, 1, 3))
+
+        assert result.message == "There is nothing to fill in that area."
+
+    @pytest.mark.parametrize("area", [
+        Area(0, 1, 2, 2), Area(1, 1, 4, 3), Area(2, 1, 1, 3), Area(1, 3, 3, 2),
+    ])
+    def test_area_outside_the_grid_is_rejected(self, autofill_uc, area):
+        with pytest.raises(AutofillError, match="not inside the grid"):
+            autofill_uc.autofill(make_puzzle(), area=area)
+
+    def test_new_fill_after_undo_empties_the_redo_list(self, autofill_uc):
+        puzzle = make_puzzle()
+        autofill_uc.autofill(puzzle, seed=1, area=TOP_LEFT)
+        puzzle.undo()
+        assert puzzle.redo_stack
+
+        autofill_uc.autofill(puzzle, seed=2, area=TOP_LEFT)
+
+        assert puzzle.redo_stack == []
 
 
 class TestPuzzleUseCasesAutofill:

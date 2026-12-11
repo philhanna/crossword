@@ -213,7 +213,8 @@ small and testable:
   again. (Undo covers most of the need for now.)
 - **Re-fill unlocked words.** An option to replace complete but unlocked
   words too, so autofill can fix a poor choice you made earlier.
-- **Fill just the selected slot or region.**
+- **Fill just the selected slot or region.** Filling a region was added later;
+  see [autofill_area.md](autofill_area.md).
 - **Letter-frequency preference** (pick words that leave crossing slots the
   most options), reusing the scoring already in `get_ranked_suggestions`.
 

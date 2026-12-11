@@ -58,6 +58,19 @@ class SwapWordsBody(BaseModel):
     seq_b: int
 
 
+class AreaBody(BaseModel):
+    """A rectangle of squares, counted from 1, edges included."""
+    top: int
+    left: int
+    bottom: int
+    right: int
+
+
+class AutofillBody(BaseModel):
+    """POST /api/puzzles/{name}/autofill — no body fills the whole puzzle"""
+    area: AreaBody | None = None
+
+
 class ImportTextBody(BaseModel):
     """POST /api/import/{acrosslite,xd,ipuz,ccxml}"""
     name: str | None = None
