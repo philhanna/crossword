@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
+## [6.6.0] - 2026-12-11
+
+### Added
+
+- Autofill a selected area: the Autofill button now offers Whole puzzle or
+  Selected area; drag a rectangle, then Fill, and Try again for a different fill
+- Word scores: each line of the word list may carry a score (the first number
+  after the word); `#` starts a comment
+- `min_word_score` setting leaves out scored words below it
+- Word editor suggestions show and sort by each word's score
+- Autofill tries higher-scoring words first, and its failure messages suggest
+  a lower minimum score when one is set
+- Design documents for area autofill and word scores
+
+### Changed
+
+- The word list loader now reads lower-case words, which it used to skip
+- A new autofill now empties the redo list, so a later Redo cannot undo it
+
 ## [6.5.3] - 2026-12-09
 
 ### Changed
@@ -457,6 +476,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.6.0]: https://github.com/philhanna/crossword/compare/6.5.3...6.6.0
 [6.5.3]: https://github.com/philhanna/crossword/compare/6.5.2...6.5.3
 [6.5.1]: https://github.com/philhanna/crossword/compare/6.5.0...6.5.1
 [6.5.0]: https://github.com/philhanna/crossword/compare/6.4.1...6.5.0
