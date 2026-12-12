@@ -70,7 +70,8 @@ def make_app(config=None):
         config: Dict with optional keys 'dbfile' and 'word_file'
                 (or None to use the platform default config path).
                 If 'word_file' is omitted, the word list starts empty.
-                'min_word_score' leaves out scored words below it.
+                'min_word_score' is the default lowest score a scored word may
+                have and still be suggested or autofilled.
 
     Returns:
         AppContainer instance with all use cases ready to use
@@ -114,7 +115,7 @@ def make_app(config=None):
     min_word_score = _min_word_score(config)
     word_adapter = FlatFileWordListAdapter()
     if word_file:
-        word_adapter.load_from_file(word_file, min_score=min_word_score)
+        word_adapter.load_from_file(word_file)
 
     # Export adapters
     acrosslite_adapter = AcrossLiteExportAdapter(author_name=config.get("author_name"))
@@ -143,7 +144,7 @@ def make_app(config=None):
     xdfile = config.get("xdfile")
     grid_generator = XdGridGeneratorAdapter(xdfile) if xdfile else RandomGridGeneratorAdapter()
 
-    word_uc = WordUseCases(word_adapter)
+    word_uc = WordUseCases(word_adapter, min_word_score=min_word_score)
     autofill_uc = AutofillUseCases(word_adapter, min_word_score=min_word_score)
     puzzle_uc = PuzzleUseCases(persistence, word_uc=word_uc, grid_generator=grid_generator,
                                autofill_uc=autofill_uc)

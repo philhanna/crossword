@@ -165,6 +165,9 @@ class AutofillUseCases:
         if length not in self._index_by_length:
             words = [w.upper() for w in self.word_list.get_matches(".*", length=length)]
             words = [w for w in words if len(w) == length and w.isascii() and w.isalpha()]
+            if self.min_word_score:
+                words = [w for w in words
+                         if (s := self.word_list.get_score(w)) is None or s >= self.min_word_score]
             scores = {w: self._score(w) for w in words}
 
             # Best first; the sort is stable, so equal scores stay alphabetical

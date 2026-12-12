@@ -628,3 +628,25 @@ class TestWordUseCasesGetOtherCompleteWords:
                                 seq=1, direction="A", puzzle=puzzle)
 
         assert word_uc.get_other_complete_words(word) == []
+
+
+class TestMinScore:
+    """Scored words below the minimum are left out; unscored words are kept"""
+
+    SCORES = {"APPLE": 80, "AMPLE": 20, "ANKLE": None}
+
+    @pytest.fixture
+    def scored_uc(self, mock_word_list):
+        mock_word_list.get_matches.return_value = list(self.SCORES)
+        mock_word_list.get_score.side_effect = self.SCORES.get
+        return WordUseCases(mock_word_list, min_word_score=50)
+
+    def test_the_default_minimum_applies(self, scored_uc):
+        assert scored_uc.get_suggestions("A....") == ["APPLE", "ANKLE"]
+
+    def test_a_call_can_override_the_default(self, scored_uc):
+        assert scored_uc.get_suggestions("A....", min_score=10) == ["APPLE", "AMPLE", "ANKLE"]
+        assert scored_uc.get_suggestions("A....", min_score=90) == ["ANKLE"]
+
+    def test_zero_means_no_minimum(self, scored_uc):
+        assert scored_uc.get_suggestions("A....", min_score=0) == ["APPLE", "AMPLE", "ANKLE"]

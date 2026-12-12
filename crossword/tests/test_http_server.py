@@ -366,7 +366,7 @@ class TestWordRoutes:
 
         container.puzzle_uc.get_word_at.assert_called_once_with(1, "demo", 5, "across")
         container.word_uc.get_other_complete_words.assert_called_once_with(word)
-        container.word_uc.get_suggestions.assert_called_once_with("???", ["CAT"], length=3)
+        container.word_uc.get_suggestions.assert_called_once_with("???", ["CAT"], length=3, min_score=None)
         assert response.json() == {"pattern": "???", "suggestions": ["cot"], "count": 1}
 
     def test_suggestions_without_puzzle_context_are_unfiltered(self, client, container):
@@ -375,7 +375,7 @@ class TestWordRoutes:
         response = client.get("/api/words/suggestions", params={"pattern": "???"})
 
         container.puzzle_uc.get_word_at.assert_not_called()
-        container.word_uc.get_suggestions.assert_called_once_with("???", None, length=None)
+        container.word_uc.get_suggestions.assert_called_once_with("???", None, length=None, min_score=None)
         assert response.json() == {
             "pattern": "???", "suggestions": ["cat", "cats"], "count": 2}
 
@@ -386,7 +386,7 @@ class TestWordRoutes:
                               params={"pattern": "C.*T", "length": 3})
 
         container.puzzle_uc.get_word_at.assert_not_called()
-        container.word_uc.get_suggestions.assert_called_once_with("C.*T", None, length=3)
+        container.word_uc.get_suggestions.assert_called_once_with("C.*T", None, length=3, min_score=None)
         assert response.json()["count"] == 2
 
     def test_suggestions_reject_a_pattern_that_is_too_long(self, client, container):
@@ -423,8 +423,18 @@ class TestWordRoutes:
         response = client.get("/api/puzzles/demo/words/5/across/suggestions",
                               params={"pattern": "C??"})
 
-        container.word_uc.get_ranked_suggestions.assert_called_once_with(word, "C??")
+        container.word_uc.get_ranked_suggestions.assert_called_once_with(word, "C??", None)
         assert response.json() == {"suggestions": ["CAT"], "count": 1}
+
+    def test_ranked_suggestions_pass_on_min_score(self, client, container):
+        word = Mock()
+        container.puzzle_uc.get_word_at.return_value = word
+        container.word_uc.get_ranked_suggestions.return_value = []
+
+        client.get("/api/puzzles/demo/words/5/across/suggestions",
+                   params={"pattern": "C??", "min_score": "60"})
+
+        container.word_uc.get_ranked_suggestions.assert_called_once_with(word, "C??", 60.0)
 
     def test_definitions_not_found(self, client, container):
         container.definition_uc.lookup.side_effect = DefinitionNotFound("nope")

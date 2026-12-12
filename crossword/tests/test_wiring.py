@@ -105,18 +105,24 @@ class TestWordListWiring:
     def test_min_word_score_leaves_out_low_scored_words(self, base_config, scored_word_file, value):
         app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
 
-        assert set(app.word_uc.get_all_words()) == {"ocean", "river"}
+        assert set(app.word_uc.get_suggestions(".*")) == {"ocean", "river"}
 
     @pytest.mark.parametrize("value", [None, "", 0])
     def test_no_min_word_score_keeps_every_word(self, base_config, scored_word_file, value):
         app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
 
-        assert set(app.word_uc.get_all_words()) == {"ocean", "lake", "river"}
+        assert set(app.word_uc.get_suggestions(".*")) == {"ocean", "lake", "river"}
 
     @pytest.mark.parametrize("value", ["high", True, "nan", "inf", [1]])
     def test_invalid_min_word_score_is_rejected(self, base_config, scored_word_file, value):
         with pytest.raises(ValueError, match=r"min_word_score'\] must be a number"):
             make_app({**base_config, "word_file": scored_word_file, "min_word_score": value})
+
+    def test_a_call_can_override_the_configured_min_word_score(self, base_config, scored_word_file):
+        app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": 60})
+
+        assert set(app.word_uc.get_suggestions(".*", min_score=0)) == {"ocean", "lake", "river"}
+        assert set(app.word_uc.get_suggestions(".*", min_score=90)) == {"river"}
 
     def test_min_word_score_is_passed_to_autofill(self, base_config, scored_word_file):
         app = make_app({**base_config, "word_file": scored_word_file, "min_word_score": 60})

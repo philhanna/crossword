@@ -104,9 +104,13 @@ changes to expect it.
 
 **A new setting, `min_word_score`.** It sits next to `word_file` in the config
 file and on the Settings page. The default is 0, which means no filtering.
-The minimum may be a decimal. Words scoring below it are left out of the word list entirely, so suggestions,
-constraints, candidate counts and autofill all agree about what exists. Like
-`word_file`, it is read when the server starts, so changing it needs a restart.
+The minimum may be a decimal. It is a *default*: the word list keeps every
+word, and the minimum is applied when words are suggested or autofilled. The
+word editor has a **Min score** box beside the Suggest button that overrides the
+default for that search (blank uses the default; 0 means no minimum). Crossing
+constraints and candidate counts still count every word. Autofill always uses
+the configured default. Like `word_file`, the default is read when the server
+starts, so changing it needs a restart.
 
 **Unscored words are never filtered out.** The minimum applies only to words
 that have a score. Otherwise someone who set a minimum of 60 and kept an
@@ -162,13 +166,13 @@ This fits the existing ports-and-adapters layout.
 | Layer | Change |
 |---|---|
 | Port | [word_list_port.py](../../crossword/ports/word_list_port.py): a new abstract method `get_score(word)` returning the word's score as a number, `None` if it has none (see *Status*). Existing methods keep their meaning. |
-| Adapter | [flat_file_word_list_adapter.py](../../crossword/adapters/flat_file_word_list_adapter.py): `load_from_file(path, min_score=0)` reads the word and the optional score as described above, drops scored words below `min_score`, and remembers each word's score as a number. Unscored words are stored with no score; callers count them as `DEFAULT_SCORE` (50) where a number is needed. |
+| Adapter | [flat_file_word_list_adapter.py](../../crossword/adapters/flat_file_word_list_adapter.py): `load_from_file(path, min_score=0)` reads the word and the optional score as described above, drops scored words below `min_score` (if given; the app leaves it at 0 and filters at query time instead), and remembers each word's score as a number. Unscored words are stored with no score; callers count them as `DEFAULT_SCORE` (50) where a number is needed. |
 | Use case | `WordUseCases.get_ranked_suggestions` adds each word's quality to its result and sorts by it first. `AutofillUseCases` orders candidates best band first. |
-| Wiring | [wiring/__init__.py](../../crossword/wiring/__init__.py) reads `min_word_score` and passes it to `load_from_file`. |
+| Wiring | [wiring/__init__.py](../../crossword/wiring/__init__.py) reads `min_word_score` and passes it to `WordUseCases` and `AutofillUseCases` as their default. |
 | Settings | `min_word_score` is added to the settings adapter's key list (and marked as needing a restart), to the Settings page, and to `samples/config.yaml`. |
 | HTTP | The ranked-suggestions response gains a `quality` number on each item, so the existing `score` field keeps its meaning and nothing that reads it breaks. |
 | Frontend | The suggestion list in [word-editor.js](../../frontend/static/js/editor/word-editor.js) shows the quality number next to the crossing bar. |
-| Autofill | `AutofillUseCases` also takes `min_word_score`, only to put the hint in its failure messages. |
+| Autofill | `AutofillUseCases` takes `min_word_score` and leaves lower-scored words out of its index; it also uses it for the hint in failure messages. `get_suggestions` and `get_ranked_suggestions` take an optional `min_score` that overrides the default, and both suggestion endpoints accept a `min_score` query parameter. |
 | Docs | `autofill.md` (remove "word scores" from the not-yet-done list), `usecases.md`, the wiki's Configuration page. |
 
 Adding an abstract method means every class that stands in for the port,

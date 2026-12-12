@@ -19,14 +19,17 @@ class WordUseCases:
     """
     Orchestrates word operations via the word list port.
 
-    Constructor injection: takes a WordListPort instance.
+    Constructor injection: takes a WordListPort instance. min_word_score is
+    the default lowest score a scored word may have and still be suggested;
+    a call can override it with its own min_score.
     """
 
-    def __init__(self, word_list: WordListPort):
+    def __init__(self, word_list: WordListPort, min_word_score: float = 0):
         self.word_list = word_list
+        self.min_word_score = min_word_score
 
     def get_suggestions(self, pattern: str, exclude_words: list[str] = None,
-                         length: int = None) -> list[str]:
+                         length: int = None, min_score: float = None) -> list[str]:
         """
         Get word suggestions matching a pattern.
 
@@ -42,6 +45,9 @@ class WordUseCases:
                 Since an arbitrary regex puts no ceiling on match length
                 (e.g. "C.*T" matches "CAT" and "CROCHET" alike), this is
                 what keeps a free-form search scoped to one puzzle slot.
+            min_score: Lowest score a scored word may have and still be
+                returned. Unscored words are always returned. None uses
+                the default given to the constructor.
 
         Returns:
             List of matching words (lowercase), or empty list if no matches
@@ -60,7 +66,20 @@ class WordUseCases:
             raise ValueError(f"Invalid pattern: {e}")
         if exclude_words:
             matches = [m for m in matches if not find_duplicate(m.upper(), exclude_words)]
-        return matches
+        return self._filter_by_score(matches, min_score)
+
+    def _filter_by_score(self, words: list[str], min_score: float = None) -> list[str]:
+        """Leave out scored words below min_score (the default if None)."""
+        if min_score is None:
+            min_score = self.min_word_score
+        if not min_score:
+            return words
+        kept = []
+        for word in words:
+            score = self.word_list.get_score(word)
+            if score is None or score >= min_score:
+                kept.append(word)
+        return kept
 
     def get_all_words(self) -> list[str]:
         """
@@ -168,7 +187,8 @@ class WordUseCases:
             "pattern": pattern,
         }
 
-    def get_ranked_suggestions(self, word, input_pattern: str = None) -> list[dict]:
+    def get_ranked_suggestions(self, word, input_pattern: str = None,
+                               min_score: float = None) -> list[dict]:
         """
         Return word candidates for the given word, ranked by crossing viability score.
 
@@ -190,6 +210,9 @@ class WordUseCases:
             word: A Word domain object (AcrossWord or DownWord)
             input_pattern: Optional string of letters and '.' (e.g. "CA..T"),
                 or an arbitrary regex (e.g. "C[AEIOU]T")
+            min_score: Lowest score a scored word may have and still be
+                suggested; unscored words always are. None uses the default
+                given to the constructor.
 
         Candidates that duplicate or are a near-duplicate (e.g. plural) of
         another complete word already elsewhere in the puzzle are left out.
@@ -223,6 +246,7 @@ class WordUseCases:
 
         other_words = self.get_other_complete_words(word)
         candidates = [c for c in candidates if not find_duplicate(c.upper(), other_words)]
+        candidates = self._filter_by_score(candidates, min_score)
 
         def score(candidate):
             total = 0

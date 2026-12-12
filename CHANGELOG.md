@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
+## [Unreleased]
+
+### Changed
+
+- `min_word_score` is now a default applied when words are suggested or
+  autofilled, instead of removing words when the list is loaded
+- The word editor has a Min score box to override it for a single search
+
 ## [6.6.0] - 2026-12-11
 
 ### Added

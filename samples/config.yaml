@@ -19,9 +19,10 @@ xdfile: samples/sample_grids.db
 # word_file: fully qualified path to the ASCII word list file
 word_file: samples/words.txt
 
-# min_word_score: lowest score a scored word in the word list may have and
-#                 still be used (default: 0, which uses every word). Words
-#                 without a score are always used.
+# min_word_score: default lowest score a scored word in the word list may
+#                 have and still be suggested or autofilled (default: 0,
+#                 which uses every word). Words without a score are always
+#                 used. The word editor can override it per search.
 #min_word_score: 60
 
 # log_level: one of CRITICAL, ERROR, WARNING, INFO, DEBUG, NOTSET

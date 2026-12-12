@@ -460,3 +460,11 @@ class TestPuzzleUseCasesAutofill:
 
         with pytest.raises(AutofillError, match="not available"):
             puzzle_uc.autofill(1, "p")
+
+
+class TestMinWordScoreFiltersTheIndex:
+    def test_scored_words_below_the_minimum_are_left_out(self):
+        scores = {"cat": 80, "dog": 20, "pig": 60}
+        uc = AutofillUseCases(make_word_list(["cat", "dog", "pig", "cow"], scores), min_word_score=60)
+
+        assert sorted(uc._index_for(3).words) == ["CAT", "COW", "PIG"]
