@@ -218,9 +218,10 @@ class WordUseCases:
         another complete word already elsewhere in the puzzle are left out.
 
         Returns:
-            List of dicts, best word first. Each word's quality (its score in
-            the word list, None if it has none, counted as DEFAULT_SCORE when
-            sorting) is compared first, and the crossing viability score
+            List of dicts, best word first. The crossing viability score (how
+            many possibilities the word leaves for its crossing words) is
+            compared first, and each word's quality (its score in the word
+            list, None if it has none, counted as DEFAULT_SCORE when sorting)
             breaks ties:
               [{"word": "crane", "score": 142, "quality": 85}, ...]
 
@@ -260,7 +261,7 @@ class WordUseCases:
                   for c in candidates]
         return sorted(
             ranked,
-            key=lambda x: (DEFAULT_SCORE if x["quality"] is None else x["quality"], x["score"]),
+            key=lambda x: (x["score"], DEFAULT_SCORE if x["quality"] is None else x["quality"]),
             reverse=True,
         )
 

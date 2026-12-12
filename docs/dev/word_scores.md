@@ -121,7 +121,7 @@ log saying the setting has no effect.
 **Suggestions show quality as well as fit.** In the word editor's suggestion
 list each word currently shows one number and a bar: how well it leaves its
 crossing words. With scores, each word also shows its quality score, and the
-list is sorted by quality first and crossing fit second. Words with no score
+list is sorted by crossing fit first and quality second. Words with no score
 count as 50, the middle of the usual range.
 
 **Autofill prefers good words.** Within the limits of the minimum, autofill
@@ -167,7 +167,7 @@ This fits the existing ports-and-adapters layout.
 |---|---|
 | Port | [word_list_port.py](../../crossword/ports/word_list_port.py): a new abstract method `get_score(word)` returning the word's score as a number, `None` if it has none (see *Status*). Existing methods keep their meaning. |
 | Adapter | [flat_file_word_list_adapter.py](../../crossword/adapters/flat_file_word_list_adapter.py): `load_from_file(path, min_score=0)` reads the word and the optional score as described above, drops scored words below `min_score` (if given; the app leaves it at 0 and filters at query time instead), and remembers each word's score as a number. Unscored words are stored with no score; callers count them as `DEFAULT_SCORE` (50) where a number is needed. |
-| Use case | `WordUseCases.get_ranked_suggestions` adds each word's quality to its result and sorts by it first. `AutofillUseCases` orders candidates best band first. |
+| Use case | `WordUseCases.get_ranked_suggestions` adds each word's quality to its result and uses it to break ties in crossing fit. `AutofillUseCases` orders candidates best band first. |
 | Wiring | [wiring/__init__.py](../../crossword/wiring/__init__.py) reads `min_word_score` and passes it to `WordUseCases` and `AutofillUseCases` as their default. |
 | Settings | `min_word_score` is added to the settings adapter's key list (and marked as needing a restart), to the Settings page, and to `samples/config.yaml`. |
 | HTTP | The ranked-suggestions response gains a `quality` number on each item, so the existing `score` field keeps its meaning and nothing that reads it breaks. |
@@ -224,7 +224,7 @@ With pytest and a small made-up list with scores:
   list.
 - An existing unscored upper-case file loads exactly as before, and a
   lower-case line, which used to be skipped, is now loaded.
-- Suggestions: the result is sorted by quality, then by crossing fit; each item
+- Suggestions: the result is sorted by crossing fit, then by quality; each item
   carries `quality`.
 - Autofill: with a list where one word per slot has a much higher score, the
   fill uses those words; with a seed, the same fill every time; with different
@@ -238,10 +238,9 @@ With pytest and a small made-up list with scores:
 
 ## Open questions
 
-1. **Sorting suggestions by quality first.** This favors good words even when
-   they leave the crossing words fewer options. The alternative is to keep
-   today's crossing-fit order and show quality as extra information. Which feels
-   right is easiest to judge with a real scored list in front of you.
+1. **Sorting suggestions by crossing fit first.** Decided: crossing fit is the
+   main sort and quality only breaks ties, so a good word never wins by leaving
+   its crossing words fewer options.
 2. **Band width of 10 points.** Narrower bands make autofill more predictable,
    wider ones make **Try again** more varied. This is a constant that is easy
    to adjust after trying it.

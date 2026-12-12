@@ -562,7 +562,7 @@ class TestWordUseCasesGetRankedSuggestions:
 
 
 class TestRankedSuggestionsQuality:
-    """Word list scores come first when ranking, crossing fit breaks ties"""
+    """Crossing fit comes first when ranking; word list scores break ties"""
 
     def _word_with_candidates(self, mock_word_list, candidates):
         cw1 = _make_mock_crossing("AB", "1 down", [(1, 1), (2, 1)])
@@ -570,30 +570,31 @@ class TestRankedSuggestionsQuality:
         mock_word_list.get_matches.side_effect = [["ab", "ab", "cb"], candidates]
         return word
 
-    def test_higher_quality_ranks_first_even_with_worse_crossing_fit(self, word_uc, mock_word_list):
-        word = self._word_with_candidates(mock_word_list, ["ab", "cb"])
+    def test_better_crossing_fit_ranks_first_even_with_lower_quality(self, word_uc, mock_word_list):
+        word = self._word_with_candidates(mock_word_list, ["cb", "ab"])
         mock_word_list.get_score.side_effect = {"ab": 40, "cb": 90}.get
 
         result = word_uc.get_ranked_suggestions(word)
 
-        assert [r["word"] for r in result] == ["cb", "ab"]
-        assert [r["quality"] for r in result] == [90, 40]
+        assert [r["word"] for r in result] == ["ab", "cb"]
+        assert [r["quality"] for r in result] == [40, 90]
 
-    def test_equal_quality_falls_back_to_crossing_fit(self, word_uc, mock_word_list):
-        word = self._word_with_candidates(mock_word_list, ["cb", "ab"])
-        mock_word_list.get_score.return_value = 70
+    def test_equal_crossing_fit_falls_back_to_quality(self, word_uc, mock_word_list):
+        word = self._word_with_candidates(mock_word_list, ["ax", "ay"])
+        mock_word_list.get_score.side_effect = {"ax": 40, "ay": 90}.get
 
         result = word_uc.get_ranked_suggestions(word)
 
-        assert [r["word"] for r in result] == ["ab", "cb"]
+        assert result[0]["score"] == result[1]["score"]
+        assert [r["word"] for r in result] == ["ay", "ax"]
 
     def test_unscored_word_counts_as_the_default_score(self, word_uc, mock_word_list):
-        word = self._word_with_candidates(mock_word_list, ["ab", "cb"])
-        mock_word_list.get_score.side_effect = {"ab": 49, "cb": None}.get
+        word = self._word_with_candidates(mock_word_list, ["ax", "ay"])
+        mock_word_list.get_score.side_effect = {"ax": 49, "ay": None}.get
 
         result = word_uc.get_ranked_suggestions(word)
 
-        assert [r["word"] for r in result] == ["cb", "ab"]
+        assert [r["word"] for r in result] == ["ay", "ax"]
         assert result[0]["quality"] is None
 
 
