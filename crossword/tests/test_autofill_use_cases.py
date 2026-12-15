@@ -109,7 +109,7 @@ class TestAutofill:
         assert not result.success
         assert puzzle.get_text(1, "A") == "QZX"
 
-    def test_already_full_puzzle_is_a_successful_no_op(self, autofill_uc):
+    def test_already_full_puzzle_is_reported_and_left_alone(self, autofill_uc):
         puzzle = make_puzzle(["RAT", "   ", "   "])
         autofill_uc.autofill(puzzle, seed=6)
         before = str(puzzle)
@@ -117,7 +117,7 @@ class TestAutofill:
 
         result = autofill_uc.autofill(puzzle, seed=7)
 
-        assert result.success and result.fills == {}
+        assert result.message == "There is nothing to fill."
         assert str(puzzle) == before
         assert len(puzzle.undo_stack) == undo_depth
 

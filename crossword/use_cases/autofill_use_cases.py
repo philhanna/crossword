@@ -129,8 +129,9 @@ class AutofillUseCases:
         # The chosen words are the ones to fill; the blanks are the squares
         # that filling them will put letters in
         chosen = [w for w in incomplete if _has_blank_in(w, area)]
-        if area is not None and not chosen:
-            result.message = "There is nothing to fill in that area."
+        if not chosen:
+            where = "" if area is None else " in that area"
+            result.message = f"There is nothing to fill{where}."
             return None
         blanks = {cell for w in chosen for cell in _blank_cells(w)}
 

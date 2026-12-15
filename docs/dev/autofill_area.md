@@ -117,6 +117,7 @@ The checks made before searching change as follows:
 | Situation | What happens |
 |---|---|
 | No blank squares in the rectangle | Stop: "There is nothing to fill in that area." |
+| No blank squares anywhere, with no area given | Stop: "There is nothing to fill." |
 | A chosen word, or a word crossing one of its blanks, has no possible words | Stop: "No words fit 7-Across as it stands." |
 | One of the blanks to be filled belongs to a locked word | Stop: "7-Across is locked but not filled in..." |
 | The same problems in words the fill does not reach | Ignored |

@@ -3,7 +3,8 @@
 from playwright.sync_api import expect
 
 from crossword.tests.frontend.helpers import (
-    cell_point, expect_message, grid_letters, open_from_dashboard,
+    cell_point, double_click_cell, expect_message, grid_letters,
+    open_from_dashboard,
 )
 
 
@@ -97,3 +98,12 @@ def test_autofill_fills_the_grid_and_undo_empties_it(app_page, api):
     page.locator("#puzzle-undo-btn").click()
     expect(page.locator("#ml-text")).not_to_contain_text("Autofill complete")
     assert set("".join(grid_letters(page, 5))) == {"."}
+
+
+def test_autofill_is_disabled_while_the_word_editor_is_open(app_page, api):
+    page = app_page
+    open_empty(page, api)
+
+    double_click_cell(page, 0, 0)
+
+    expect(page.locator("#puzzle-autofill-btn")).to_be_disabled()
