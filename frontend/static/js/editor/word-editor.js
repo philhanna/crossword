@@ -25,7 +25,6 @@ registerActions({
     'word-editor-cancel':   () => closeWordEditor(),
     'word-lock':            (el) => weHandleLockToggle(el.checked),
     'word-answer':          (el) => weHandleTextInput(el.value),
-    'word-min-score':       (el) => { minScoreText = el.value.trim(); },
     'word-clue':            (el) => weHandleClueInput(el.value),
     'word-suggest':         () => doWordSuggestFetch(),
     'word-suggestion-page': (el) => (el.dataset.page === 'prev' ? wePagePrev() : wePageNext()),
@@ -39,16 +38,6 @@ registerActions({
 // page shown, counting from 0.
 const suggestions = { list: [], constrained: false, page: 0 };
 const WE_PAGE_SIZE           = 5;
-
-// What was typed in the Min score box; blank means the server's default.
-// Kept here so it survives the panel being drawn again for another word.
-let minScoreText = '';
-
-// The query string piece that carries the Min score, or '' for the default
-function _weMinScoreParam() {
-    const n = Number(minScoreText);
-    return minScoreText !== '' && Number.isFinite(n) ? `&min_score=${n}` : '';
-}
 
 // ---------------------------------------------------------------------------
 // Open, apply, close
@@ -194,13 +183,6 @@ export function renderWordEditorPanel() {
         <label style="cursor:pointer;font-size:0.78rem;color:var(--c-text-muted);display:flex;align-items:center;gap:4px">
           <input type="checkbox" id="we-constrained" checked> Constrained
         </label>
-        <label style="font-size:0.78rem;color:var(--c-text-muted);display:flex;align-items:center;gap:4px"
-               title="Leave out scored words below this score. Blank uses the default from settings">
-          Min score
-          <input type="text" id="we-min-score" inputmode="decimal" size="3"
-                 value="${escapeHtml(minScoreText)}" data-input="word-min-score"
-                 style="width:3.2em;height:22px;font-size:0.78rem">
-        </label>
         <button class="ab-btn" type="button" ${lockDisabled} data-action="word-suggest" style="height:26px;font-size:0.75rem">
           <i class="material-icons" style="font-size:13px">search</i> Suggest
         </button>
@@ -335,7 +317,7 @@ async function _fetchPatternSuggestions() {
             ? `&puzzle=${encodeURIComponent(wn)}&seq=${sw.seq}&direction=${sw.direction}`
             : '';
         const data = await apiFetch('GET',
-            `/api/words/suggestions?pattern=${encodeURIComponent(pattern)}${puzzleParams}${_weMinScoreParam()}`);
+            `/api/words/suggestions?pattern=${encodeURIComponent(pattern)}${puzzleParams}`);
         if (!_isWordEditorOpen()) return;
         const matchEl = document.getElementById('we-match');
         if (!matchEl) return;
@@ -367,7 +349,7 @@ async function _fetchConstrainedSuggestions() {
         const rawText = _weSyncAnswerFromInput();
         const pattern = rawText.replace(/ /g, '.').toUpperCase();
         const data = await apiFetch('GET',
-            `/api/puzzles/${encodeURIComponent(wn)}/words/${sw.seq}/${sw.direction}/suggestions?pattern=${encodeURIComponent(pattern)}${_weMinScoreParam()}`);
+            `/api/puzzles/${encodeURIComponent(wn)}/words/${sw.seq}/${sw.direction}/suggestions?pattern=${encodeURIComponent(pattern)}`);
         if (!_isWordEditorOpen()) return;
         const matchEl = document.getElementById('we-match');
         if (!matchEl) return;
