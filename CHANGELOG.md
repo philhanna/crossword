@@ -6,11 +6,16 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.7.0] - 2026-12-18
+
 ### Changed
 
 - `min_word_score` is now a default applied when words are suggested or
   autofilled, instead of removing words when the list is loaded
-- The word editor has a Min score box to override it for a single search
+- Suggestions are ranked by crossing fit first, then word quality
+- Autofill says why it did nothing: the button is disabled while the word
+  editor is open, and a whole-puzzle autofill with no blanks reports
+  "There is nothing to fill."
 
 ## [6.6.0] - 2026-12-11
 
@@ -484,6 +489,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.7.0]: https://github.com/philhanna/crossword/compare/6.6.0...6.7.0
 [6.6.0]: https://github.com/philhanna/crossword/compare/6.5.3...6.6.0
 [6.5.3]: https://github.com/philhanna/crossword/compare/6.5.2...6.5.3
 [6.5.1]: https://github.com/philhanna/crossword/compare/6.5.0...6.5.1
