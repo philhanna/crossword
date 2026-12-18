@@ -651,3 +651,28 @@ class TestMinScore:
 
     def test_zero_means_no_minimum(self, scored_uc):
         assert scored_uc.get_suggestions("A....", min_score=0) == ["APPLE", "AMPLE", "ANKLE"]
+
+
+class TestCandidateCountMatchesSuggestions:
+    """The Fill Order candidate count equals the number of suggestions shown"""
+
+    SCORES = {"APPLE": 80, "AMPLE": 20, "ANKLE": None}
+
+    def test_count_applies_the_minimum_score(self, mock_word_list):
+        mock_word_list.get_matches.return_value = list(self.SCORES)
+        mock_word_list.get_score.side_effect = self.SCORES.get
+        uc = WordUseCases(mock_word_list, min_word_score=50)
+        word = _make_mock_word("     ", 5, (1, 1), [], [])
+
+        assert uc.get_candidate_count(word) == 2
+        assert uc.get_candidate_count(word) == len(uc.get_ranked_suggestions(word))
+
+    def test_count_excludes_duplicates_of_other_words(self, mock_word_list):
+        mock_word_list.get_matches.return_value = list(self.SCORES)
+        mock_word_list.get_score.side_effect = self.SCORES.get
+        uc = WordUseCases(mock_word_list)
+        puzzle = Mock(across_words={1: _make_mock_other_word("APPLE", 1)}, down_words={})
+        word = _make_mock_word("     ", 5, (1, 1), [], [], seq=2, puzzle=puzzle)
+
+        assert uc.get_candidate_count(word) == 2
+        assert uc.get_candidate_count(word) == len(uc.get_ranked_suggestions(word))

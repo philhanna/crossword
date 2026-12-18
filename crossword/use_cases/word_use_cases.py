@@ -274,11 +274,18 @@ class WordUseCases:
             word: A Word domain object (AcrossWord or DownWord)
 
         Returns:
-            Number of matching candidates in the dictionary
+            Number of matching candidates, after the same score and duplicate
+            filtering that get_ranked_suggestions applies
         """
         constraints = self.get_word_constraints(word, cache=cache)
         pattern = self._pattern_to_regex(constraints["pattern"])
-        return len(self.word_list.get_matches(pattern, length=word.length))
+        matches = self.word_list.get_matches(pattern, length=word.length)
+
+        # Apply the same exclusions as get_ranked_suggestions so the count
+        # always equals the number of suggestions shown.
+        other_words = self.get_other_complete_words(word)
+        matches = [m for m in matches if not find_duplicate(m.upper(), other_words)]
+        return len(self._filter_by_score(matches))
 
     # Helper methods
 
