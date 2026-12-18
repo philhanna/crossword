@@ -55,3 +55,13 @@ class TestFindDuplicate:
 
     def test_is_case_insensitive(self):
         assert find_duplicate("cats", ["cat"]) == "cat"
+
+
+def test_near_duplicate_forms_agrees_with_is_near_duplicate():
+    from crossword.domain.word_similarity import is_near_duplicate, near_duplicate_forms
+    words = ["CAT", "CATS", "BOX", "BOXES", "CITY", "CITIES", "KNIFE", "KNIVES",
+             "WOLF", "WOLVES", "BUS", "BUSES", "DAY", "DAYS", "A", "S", "ES", "IES"]
+    for existing in words:
+        forms = near_duplicate_forms([existing])
+        for cand in words + ["CIT", "CITYS", "KNIF", "WOL", "BU", "DA", "BO", "XYZ"]:
+            assert (cand in forms) == is_near_duplicate(cand, existing), (cand, existing)

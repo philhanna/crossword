@@ -9,7 +9,7 @@ Public interface:
 
 import re
 from crossword.domain.letter_list import regexp as letter_regexp
-from crossword.domain.word_similarity import find_duplicate
+from crossword.domain.word_similarity import find_duplicate, near_duplicate_forms
 from crossword.ports.word_list_port import DEFAULT_SCORE, WordListPort
 
 MAX_PATTERN_LENGTH = 200
@@ -279,13 +279,31 @@ class WordUseCases:
         """
         constraints = self.get_word_constraints(word, cache=cache)
         pattern = self._pattern_to_regex(constraints["pattern"])
-        matches = self.word_list.get_matches(pattern, length=word.length)
 
         # Apply the same exclusions as get_ranked_suggestions so the count
         # always equals the number of suggestions shown.
-        other_words = self.get_other_complete_words(word)
-        matches = [m for m in matches if not find_duplicate(m.upper(), other_words)]
-        return len(self._filter_by_score(matches))
+        other_words = tuple(self.get_other_complete_words(word))
+
+        # With a cache, slots that share a pattern and the same other words
+        # reuse the finished count, and all slots share one duplicate set.
+        count_key = ("count", pattern, word.length, other_words)
+        if cache is not None and count_key in cache:
+            return cache[count_key]
+
+        forbidden_key = ("forbidden", other_words)
+        if cache is not None and forbidden_key in cache:
+            forbidden = cache[forbidden_key]
+        else:
+            forbidden = near_duplicate_forms(other_words)
+            if cache is not None:
+                cache[forbidden_key] = forbidden
+
+        matches = self.word_list.get_matches(pattern, length=word.length)
+        matches = [m for m in matches if m.upper() not in forbidden]
+        count = len(self._filter_by_score(matches))
+        if cache is not None:
+            cache[count_key] = count
+        return count
 
     # Helper methods
 

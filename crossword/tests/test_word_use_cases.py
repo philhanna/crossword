@@ -676,3 +676,31 @@ class TestCandidateCountMatchesSuggestions:
 
         assert uc.get_candidate_count(word) == 2
         assert uc.get_candidate_count(word) == len(uc.get_ranked_suggestions(word))
+
+
+class TestCandidateCountCache:
+    """A shared cache reuses counts and duplicate sets without changing results"""
+
+    def test_cached_count_is_reused_for_the_same_pattern(self, mock_word_list):
+        mock_word_list.get_matches.return_value = ["APPLE", "AMPLE"]
+        mock_word_list.get_score.return_value = None
+        uc = WordUseCases(mock_word_list)
+        word = _make_mock_word("     ", 5, (1, 1), [], [])
+        cache = {}
+
+        assert uc.get_candidate_count(word, cache=cache) == 2
+        calls = mock_word_list.get_matches.call_count
+        assert uc.get_candidate_count(word, cache=cache) == 2
+        assert mock_word_list.get_matches.call_count == calls
+
+    def test_cache_does_not_hide_a_change_in_other_words(self, mock_word_list):
+        mock_word_list.get_matches.return_value = ["APPLE", "AMPLE"]
+        mock_word_list.get_score.return_value = None
+        uc = WordUseCases(mock_word_list)
+        cache = {}
+        empty = _make_mock_word("     ", 5, (1, 1), [], [])
+        assert uc.get_candidate_count(empty, cache=cache) == 2
+
+        puzzle = Mock(across_words={1: _make_mock_other_word("APPLE", 1)}, down_words={})
+        filled = _make_mock_word("     ", 5, (1, 1), [], [], seq=2, puzzle=puzzle)
+        assert uc.get_candidate_count(filled, cache=cache) == 1
