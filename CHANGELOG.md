@@ -6,6 +6,13 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.7.1] - 2026-12-18
+
+### Fixed
+
+- Autofill, including Selected area, did nothing while the word editor was
+  open; it now closes the word editor first
+
 ## [6.7.0] - 2026-12-18
 
 ### Changed
@@ -489,6 +496,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.7.1]: https://github.com/philhanna/crossword/compare/6.7.0...6.7.1
 [6.7.0]: https://github.com/philhanna/crossword/compare/6.6.0...6.7.0
 [6.6.0]: https://github.com/philhanna/crossword/compare/6.5.3...6.6.0
 [6.5.3]: https://github.com/philhanna/crossword/compare/6.5.2...6.5.3
