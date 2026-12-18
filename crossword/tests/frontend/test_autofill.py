@@ -3,7 +3,7 @@
 from playwright.sync_api import expect
 
 from crossword.tests.frontend.helpers import (
-    cell_point, double_click_cell, expect_message, grid_letters,
+    cell_point, click_cell, double_click_cell, expect_message, grid_letters,
     open_from_dashboard,
 )
 
@@ -100,10 +100,40 @@ def test_autofill_fills_the_grid_and_undo_empties_it(app_page, api):
     assert set("".join(grid_letters(page, 5))) == {"."}
 
 
-def test_autofill_is_disabled_while_the_word_editor_is_open(app_page, api):
+def test_selected_area_works_while_the_word_editor_is_open(app_page, api):
     page = app_page
     open_empty(page, api)
+    click_cell(page, 2, 2)
+    expect(page.locator("#puzzle-autofill-btn")).to_be_enabled()
 
+    choose_autofill(page, "Selected area")
+    expect(page.locator("#puzzle-area-fill-btn")).to_be_visible()
+    drag_area(page, (3, 3), (4, 4))
+
+    expect(page.locator(".area-cell")).to_have_count(4)
+
+
+def test_whole_puzzle_autofill_works_while_the_word_editor_is_open(app_page, api):
+    page = app_page
+    open_empty(page, api)
     double_click_cell(page, 0, 0)
 
-    expect(page.locator("#puzzle-autofill-btn")).to_be_disabled()
+    choose_autofill(page, "Whole puzzle")
+
+    expect_message(page, "Autofill complete")
+    assert "." not in "".join(grid_letters(page, 5))
+
+
+def test_selected_area_after_suggestions_are_listed(app_page, api):
+    page = app_page
+    open_empty(page, api)
+    click_cell(page, 0, 0)
+    page.locator("#we-text").fill("CRE..")
+    page.keyboard.press("Enter")
+    expect(page.locator("#we-suggestion-list li").first).to_be_visible()
+
+    choose_autofill(page, "Selected area")
+    expect(page.locator("#puzzle-area-fill-btn")).to_be_visible()
+    drag_area(page, (3, 3), (4, 4))
+
+    expect(page.locator(".area-cell")).to_have_count(4)

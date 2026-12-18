@@ -219,7 +219,7 @@ export function renderActionBar() {
     const gridModeTitle = hasLockedWords ? ' title="Unlock all words before switching to Grid Mode"' : '';
 
     let autofillHtml = `
-  <button id="puzzle-autofill-btn" class="ab-btn${closeDisabled}" data-action="puzzle-autofill"${closeDisabledAttr}>
+  <button id="puzzle-autofill-btn" class="ab-btn" data-action="puzzle-autofill">
     <i class="material-icons">auto_fix_high</i><span>Autofill</span>
   </button>`;
     if (isAreaFillOn()) {
@@ -550,7 +550,6 @@ async function do_puzzle_clear() {
 }
 
 function showAutofillMenu(button) {
-    if (_isWordEditorOpen()) return;
     const rect = button.getBoundingClientRect();
     showContextMenu(rect.left, rect.bottom + 2, [
         { label: 'Whole puzzle', onClick: () => do_puzzle_autofill() },
@@ -559,7 +558,8 @@ function showAutofillMenu(button) {
 }
 
 async function do_puzzle_autofill() {
-    if (_isWordEditorOpen()) return;
+    const closed = await completeSelectedWordEdit({ keepSelection: false });
+    if (closed.error) return;
     const btn = document.getElementById('puzzle-autofill-btn');
     if (btn) { btn.classList.add('is-disabled'); btn.disabled = true; }
     showMessageLine('Autofilling\u2026', 'notice', 0);

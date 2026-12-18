@@ -13,7 +13,7 @@ import { clearMessageLine, showMessageLine, showRequestError } from '../ui/messa
 import { BOXSIZE } from '../svg/grid-svg.js';
 import { renderPuzzleEditor } from './editor.js';
 import {
-    _isWordEditorOpen, _normalizeWordText, clearSelection,
+    _normalizeWordText, clearSelection,
     completeSelectedWordEdit,
 } from './selection.js';
 import { stopPermute } from './word-drag.js';
@@ -57,7 +57,7 @@ export function areaFillButtons() {
 // ---------------------------------------------------------------------------
 
 export async function startAreaFill() {
-    if (area.on || _isWordEditorOpen()) return;
+    if (area.on) return;
     const result = await completeSelectedWordEdit({ keepSelection: false });
     if (result.error) return;
     clearSelection();
