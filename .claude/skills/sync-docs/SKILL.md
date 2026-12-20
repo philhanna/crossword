@@ -1,6 +1,6 @@
 ---
 name: sync-docs
-description: Bring this project's documentation back in step with the code. Use when the user asks to update, refresh, sync, or check the docs, after a refactor or rename that moved modules around, when a tool or endpoint is added or deleted, or before cutting a release. Covers README.md and docs/**, including the generated endpoint reference and the code links inside the design docs, and the GitHub wiki when the user asks for it.
+description: Bring this project's documentation back in step with the code. Use when the user asks to update, refresh, sync, or check the docs, after a refactor or rename that moved modules around, when a tool, endpoint or use case method is added, changed or deleted, or before cutting a release. Covers README.md and docs/**, including the generated endpoint reference and the code links inside the design docs, and the GitHub wiki when the user asks for it.
 ---
 
 # Sync the docs to the code
@@ -118,17 +118,77 @@ ls run_server run_server.bat crossword.service
 grep -n "host\|port" crossword/http_server/main.py
 ```
 
-**docs/usecases/** — `usecases.md` holds the class table; each class has its method table in `<name>/README.md`:
+**docs/usecases/** — `usecases.md` holds the class table, each class has its
+method table in `<name>/README.md`, and each method has its own page,
+`<name>/<method>.md`. `<name>` is the source file's name without
+`_use_cases.py`.
+
+This lists methods that have no page, and pages that have no method:
 
 ```bash
-grep -n "^class \|^    def [a-z]" crossword/usecases/*.py
+python3 - <<'PY'
+import ast, pathlib
+for src in sorted(pathlib.Path("crossword/usecases").glob("*_use_cases.py")):
+    name = src.name.removesuffix("_use_cases.py")
+    methods = {f.name
+               for c in ast.parse(src.read_text()).body
+               if isinstance(c, ast.ClassDef) and c.name.endswith("UseCases")
+               for f in c.body
+               if isinstance(f, ast.FunctionDef) and not f.name.startswith("_")}
+    pages = {p.stem for p in pathlib.Path("docs/usecases", name).glob("*.md")} - {"README"}
+    for m in sorted(methods - pages):
+        print(f"no page    {name}/{m}")
+    for m in sorted(pages - methods):
+        print(f"no method  {name}/{m}")
+PY
 grep -rn "UseCases(" crossword/wiring/__init__.py
 ```
 
 Every public method belongs in its class's table with its real signature and
-return type. Private helpers, the leading underscore ones, stay out. The
-injected-ports column comes from each constructor. The doc's own convention
-is that `user_id` is omitted from every signature, so keep omitting it.
+return type, the name linking to its page:
+``| [`load_puzzle(name)`](load_puzzle.md) | `Puzzle` | ... |``. Take the return
+type from what the code returns, since a type hint can be wrong. Private
+helpers, the leading underscore ones, stay out. The injected-ports column comes
+from each constructor. The doc's own convention is that `user_id` is omitted
+from every signature, so keep omitting it. A new use-case class also needs a
+row in `usecases.md` and its own folder and `README.md`.
+
+**Use case pages.** Each page is a link back to its class, then exactly this
+layout:
+
+```markdown
+[PuzzleUseCases](README.md) · `load_puzzle`
+
+### UC-002: <Action-Oriented Name>
+- **Goal:** <What the actor is trying to accomplish in one sentence>
+- **Preconditions:** <State, permissions, or data that must already be true>
+- **Main Flow:**
+  1. <Actor initiates action>
+  2. <System validates / responds>
+  3. <Actor confirms / completes step>
+- **Success Outcome:** <Observable end state and any side effects>
+- **Alternate Flows:**
+  - **A1 — <Error condition at step N>:** <System behavior, user message, and recovery or termination state>
+  - **A2 — <Error condition at step M>:** <System behavior, user message, and recovery or termination state>
+```
+
+- The actor is whoever really calls the method: "Constructor" for the web app
+  (name the HTTP route in step 1), "User" for a command-line tool (give the
+  command), "Calling code" for a method only other code uses. Find out with a
+  grep of `crossword/` and `tools/`.
+- Write flows and alternate flows from the code: the use case, then what it
+  calls (domain model, adapters) and its route's error handling
+  (`http_server/errors.py` and the route module). Give the HTTP status where
+  there is a route. Describe what the code does, even if it looks like a bug,
+  and put the suspected bug in the report.
+- UC numbers are permanent. A new page takes the highest number plus one; never
+  renumber, and never reuse a deleted page's number. Find the highest with
+  `grep -rhoE "^### UC-[0-9]+" docs/usecases | sort | tail -1`.
+- A renamed method keeps its number: `git mv` the page and update its header
+  and table link. A deleted method loses its page and its table row.
+- A method can change behaviour without changing its signature. Review the
+  pages touched by code changes since the pages were last updated:
+  `git log --stat "$(git log -1 --format=%h -- docs/usecases)"..HEAD -- crossword/`
 
 **frontend.md** — the file tree, the state table and the side panels:
 
