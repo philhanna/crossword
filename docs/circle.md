@@ -147,7 +147,7 @@ This sits next to the existing `PUT /api/puzzles/{name}/cells/{r}/{c}`
 `puzzle_response()`. A `ValueError` becomes the normal `{"error": ...}`
 response. Regenerate [docs/dev/endpoints.md](dev/endpoints.md) afterwards
 (it is generated, not hand-edited), and add the method to
-[docs/use_cases/usecases.md](use_cases/usecases.md).
+[docs/usecases/usecases.md](usecases/usecases.md).
 
 `puzzle_response()` marks circled squares inside the existing cell map:
 

@@ -268,7 +268,7 @@ It goes through the shared `_edit` helper, like `toggle_circle` does, which
 loads the puzzle, runs the change, saves it, and throws away the cached fill
 order (letters changed, so the cached order is stale). It refuses in Grid mode
 with `ValueError`, matching `toggle_circle`. It adds a row to
-[usecases.md](../use_cases/usecases.md).
+[usecases.md](../usecases/usecases.md).
 
 ### 3. The web route (driving side)
 
@@ -405,7 +405,7 @@ word number, an unlocked word, and that a refused swap comes back as
 
 ## Docs to update when it is built
 
-- [usecases.md](../use_cases/usecases.md): the new `swap_words` row.
+- [usecases.md](../usecases/usecases.md): the new `swap_words` row.
 - [endpoints.md](endpoints.md): regenerate (the `sync-docs` skill does this).
 - [frontend.md](frontend.md): add `word-drag.js` to the `editor/` folder list,
   describe the Permute button and mode, and the click/drag hand-off.

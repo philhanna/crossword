@@ -135,7 +135,7 @@ The backend follows a **Hexagonal (Ports & Adapters)** design:
 | Frontend | Single `index.html` + six stylesheets in `static/css/` + plain-JavaScript ES modules in `static/js/` (`core/`, `ui/`, `dashboard/`, `editor/`, `puzzle-file/`, `settings/`, `svg/`), started by `main.js`; no build step |
 
 Routes are listed in [docs/dev/endpoints.md](docs/dev/endpoints.md) and the use-case
-methods behind them in [docs/use_cases/usecases.md](docs/use_cases/usecases.md). The frontend's
+methods behind them in [docs/usecases/usecases.md](docs/usecases/usecases.md). The frontend's
 modules, and how to add a menu item, side panel or import format, are described in
 [docs/dev/frontend.md](docs/dev/frontend.md).
 

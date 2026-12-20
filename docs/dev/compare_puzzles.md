@@ -225,7 +225,7 @@ Using pytest, in `crossword/tests/`:
 
 ## Docs to update when it is built
 
-- [usecases.md](../use_cases/usecases.md): add `CompareUseCases`.
+- [usecases.md](../usecases/usecases.md): add `CompareUseCases`.
 - A short "Tools" mention of `compare_puzzles.py` wherever the other
   `tools/user/` scripts are described.
 
