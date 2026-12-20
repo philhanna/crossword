@@ -29,7 +29,7 @@ this task goes bad.
 | Kind | Files | Rule |
 |---|---|---|
 | Generated | `docs/dev/endpoints.md`, `docs/dev/endpoints-wiki.md` | Never hand-edit. Run its generator, which writes both. |
-| Living reference | `README.md`, `docs/usecases/usecases.md`, `docs/dev/frontend.md` | Must describe the code as it is today. Edit freely. |
+| Living reference | `README.md`, `docs/usecases/**`, `docs/dev/frontend.md` | Must describe the code as it is today. Edit freely. |
 | Design doc | Every other file under `docs/`: designs, requirements and project plans | A point-in-time record of a proposal. **Do not rewrite the prose to match today's code.** Fix only the links. |
 
 A design doc that argues for a design which shipped differently, or never
@@ -118,7 +118,7 @@ ls run_server run_server.bat crossword.service
 grep -n "host\|port" crossword/http_server/main.py
 ```
 
-**usecases.md** — a class table plus one method table per class:
+**docs/usecases/** — `usecases.md` holds the class table; each class has its method table in `<name>/README.md`:
 
 ```bash
 grep -n "^class \|^    def [a-z]" crossword/use_cases/*.py
