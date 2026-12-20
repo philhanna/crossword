@@ -6,6 +6,8 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.9.0] - 2026-12-19
+
 ### Added
 
 - Word definitions now include a Wikipedia summary and link. The
@@ -536,6 +538,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.9.0]: https://github.com/philhanna/crossword/compare/6.8.0...6.9.0
 [6.8.0]: https://github.com/philhanna/crossword/compare/6.7.2...6.8.0
 [6.7.2]: https://github.com/philhanna/crossword/compare/6.7.1...6.7.2
 [6.7.1]: https://github.com/philhanna/crossword/compare/6.7.0...6.7.1
