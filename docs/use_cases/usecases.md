@@ -4,7 +4,7 @@ The application layer (`crossword/use_cases/`) implements business logic by
 coordinating domain models (`Grid`, `Puzzle`, `Word`) and ports. It has no
 framework or HTTP dependencies. Each use-case class takes its ports via
 constructor injection; all are instantiated once in `crossword/wiring/__init__.py`
-and handed to the HTTP handlers. See [endpoints.md](endpoints.md) for the
+and handed to the HTTP handlers. See [endpoints.md](../dev/endpoints.md) for the
 HTTP routes that call into these use cases.
 
 | Class | File | Injected ports |
@@ -53,7 +53,7 @@ and dashboard/preview/stats queries.
 | `set_word_clue(name, seq, direction, clue, text=None, locked=None)` | `Puzzle` | Set a word's clue and, optionally, its text and/or locked state (both undo-tracked). |
 | `swap_words(name, direction, seq_a, seq_b)` | `Puzzle` | Swap the letters and clues of two locked words of the same direction and length (Puzzle mode only). Both stay locked; crossing words whose letters change lose their clue; refused if a locked crossing word would change or a duplicate would result. One undo step. |
 | `clear_unlocked(name)` | `Puzzle` | Blank text and clue of every unlocked word, leaving locked words untouched. |
-| `autofill(name, time_limit=None, seed=None, area=None)` | `Puzzle` | Fill every incomplete word from the word list (see [autofill.md](autofill.md)), or, given an `Area`, only the words with a blank square inside it (see [autofill_area.md](autofill_area.md)). All or nothing: raises `AutofillError` with the reason and saves nothing if no fill is found. One undo step. |
+| `autofill(name, time_limit=None, seed=None, area=None)` | `Puzzle` | Fill every incomplete word from the word list (see [autofill.md](../dev/autofill.md)), or, given an `Area`, only the words with a blank square inside it (see [autofill_area.md](../dev/autofill_area.md)). All or nothing: raises `AutofillError` with the reason and saves nothing if no fill is found. One undo step. |
 | `undo_puzzle(name)` | `Puzzle` | Undo the last Puzzle-mode operation. |
 | `redo_puzzle(name)` | `Puzzle` | Redo the last undone Puzzle-mode operation. |
 | `get_puzzle_stats(name)` | `dict` | Validation results and statistics (`valid`, `errors`, `size`, `wordcount`, `blockcount`, `wordlengths`). |
@@ -64,7 +64,7 @@ and dashboard/preview/stats queries.
 ## AttachmentUseCases
 
 Files linked to a puzzle, with every changed version kept — see
-[puzzle_attachments_design.md](puzzle_attachments_design.md).
+[puzzle_attachments_design.md](../dev/puzzle_attachments_design.md).
 
 Every method needs a saved puzzle (not a working copy), except `copy_links`,
 which does not check.
@@ -91,7 +91,7 @@ analysis. Not user-scoped — the dictionary is shared.
 | `get_suggestions(pattern, exclude_words=None, length=None, min_score=None)` | `list[str]` | Words matching a `?`/regex pattern, excluding duplicates/near-duplicates of `exclude_words`. `min_score` works as in `get_ranked_suggestions`. |
 | `get_all_words()` | `list[str]` | Every word in the dictionary. |
 | `get_word_constraints(word, input_pattern=None, cache=None)` | `dict` | Per-position letter constraints for a word, derived from what its crossing words allow. |
-| `get_ranked_suggestions(word, input_pattern=None, min_score=None)` | `list[dict]` | Candidates for a word's slot, best first (`[{word, score, quality}, ...]`). `quality` is the word's score in the word list (`None` if it has none, counted as 50 when sorting) and breaks ties; `score` is the crossing-viability score and is compared first. `min_score` leaves out scored words below it (default: the `min_word_score` setting). See [word_scores.md](word_scores.md). |
+| `get_ranked_suggestions(word, input_pattern=None, min_score=None)` | `list[dict]` | Candidates for a word's slot, best first (`[{word, score, quality}, ...]`). `quality` is the word's score in the word list (`None` if it has none, counted as 50 when sorting) and breaks ties; `score` is the crossing-viability score and is compared first. `min_score` leaves out scored words below it (default: the `min_word_score` setting). See [word_scores.md](../dev/word_scores.md). |
 | `get_candidate_count(word, cache=None)` | `int` | Number of dictionary words satisfying a word's current crossing constraints. |
 | `get_other_complete_words(word)` | `list[str]` | Text of every other complete word in the same puzzle (helper, used for duplicate exclusion). |
 
@@ -128,7 +128,7 @@ name. Each method validates the name is new before parsing.
 ## CompareUseCases
 
 Compares two puzzles of the same size and black squares. Design:
-[compare_puzzles.md](compare_puzzles.md).
+[compare_puzzles.md](../dev/compare_puzzles.md).
 
 | Method | Returns | Description |
 |---|---|---|
@@ -149,8 +149,8 @@ definition lookup, separate from `WordListPort`'s pattern matching).
 
 Fills a puzzle's incomplete words from the word list. Not user-scoped: it works
 on a `Puzzle` already in memory. `PuzzleUseCases.autofill` calls it and saves
-the result. Design: [autofill.md](autofill.md) and
-[autofill_area.md](autofill_area.md).
+the result. Design: [autofill.md](../dev/autofill.md) and
+[autofill_area.md](../dev/autofill_area.md).
 
 | Method | Returns | Description |
 |---|---|---|

@@ -29,7 +29,7 @@ this task goes bad.
 | Kind | Files | Rule |
 |---|---|---|
 | Generated | `docs/dev/endpoints.md`, `docs/dev/endpoints-wiki.md` | Never hand-edit. Run its generator, which writes both. |
-| Living reference | `README.md`, `docs/dev/usecases.md`, `docs/dev/frontend.md` | Must describe the code as it is today. Edit freely. |
+| Living reference | `README.md`, `docs/use_cases/usecases.md`, `docs/dev/frontend.md` | Must describe the code as it is today. Edit freely. |
 | Design doc | Every other file under `docs/`: designs, requirements and project plans | A point-in-time record of a proposal. **Do not rewrite the prose to match today's code.** Fix only the links. |
 
 A design doc that argues for a design which shipped differently, or never
