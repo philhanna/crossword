@@ -13,8 +13,8 @@ tags and unescapes entities before constructing the domain ``WordResult``.
 Only the "en" (English) language section is used, since the rest of the
 application operates on English-language puzzles.
 
-Raises ``DefinitionNotFound`` when the API returns HTTP 404, or when the
-word has no "en" section. Any other non-2xx response is re-raised via
+Page titles are case-sensitive, so several capitalizations are tried. Raises
+``DefinitionNotFound`` when none returns a page with "en" definitions. Any other non-2xx response is re-raised via
 ``requests.Response.raise_for_status()``.
 """
 import html
@@ -49,9 +49,12 @@ class WiktionaryAPIDefinition(DefinitionProviderPort):
     def lookup(self, word: str) -> WordResult:
         """Return definitions for *word* grouped by part of speech.
 
+        Wiktionary page titles are case-sensitive, so the word is tried in
+        lower case, then capitalized, then upper case. The first page with
+        English definitions wins.
+
         Args:
-            word: The word to look up. Case is ignored; the lookup is always
-                performed in lower case.
+            word: The word to look up. Case is ignored.
 
         Returns:
             A ``WordResult`` containing one ``LexicalEntry`` per part of speech
@@ -59,39 +62,43 @@ class WiktionaryAPIDefinition(DefinitionProviderPort):
             (text + optional example sentence), with HTML markup stripped.
 
         Raises:
-            DefinitionNotFound: The API returned HTTP 404 for this word, or
-                the word has no English-language section.
+            DefinitionNotFound: No capitalization of the word has a page with
+                English definitions.
             requests.HTTPError: The API returned any other non-2xx status.
         """
-        url = _BASE_URL.format(word=word.lower())
-        resp = requests.get(url, headers=_HEADERS)
-        if resp.status_code == 404:
-            raise DefinitionNotFound(word)
-        resp.raise_for_status()
-        data = resp.json()
+        for title in _title_variants(word):
+            entries = _fetch_entries(title)
+            if entries:
+                return WordResult(word=word.lower(), entries=entries)
+        raise DefinitionNotFound(word)
 
-        en_entries = data.get("en", [])
-        if not en_entries:
-            raise DefinitionNotFound(word)
 
-        entries = []
-        for entry in en_entries:
-            pos = _POS_MAP.get(entry.get("partOfSpeech", "").lower(), PartOfSpeech.OTHER)
-            defs = []
-            for d in entry.get("definitions", []):
-                text = _strip_html(d.get("definition", ""))
-                if not text:
-                    continue
-                examples = d.get("examples") or []
-                example = _strip_html(examples[0]) if examples else None
-                defs.append(Definition(text=text, example=example or None))
-            if defs:
-                entries.append(LexicalEntry(part_of_speech=pos, definitions=defs))
+def _title_variants(word: str) -> list[str]:
+    """Return the distinct capitalizations of *word* to try, in order."""
+    return list(dict.fromkeys([word.lower(), word.capitalize(), word.upper()]))
 
-        if not entries:
-            raise DefinitionNotFound(word)
 
-        return WordResult(word=word.lower(), entries=entries)
+def _fetch_entries(title: str) -> list[LexicalEntry]:
+    """Return the English entries on the page *title*, or an empty list if there are none."""
+    resp = requests.get(_BASE_URL.format(word=title), headers=_HEADERS)
+    if resp.status_code == 404:
+        return []
+    resp.raise_for_status()
+
+    entries = []
+    for entry in resp.json().get("en", []):
+        pos = _POS_MAP.get(entry.get("partOfSpeech", "").lower(), PartOfSpeech.OTHER)
+        defs = []
+        for d in entry.get("definitions", []):
+            text = _strip_html(d.get("definition", ""))
+            if not text:
+                continue
+            examples = d.get("examples") or []
+            example = _strip_html(examples[0]) if examples else None
+            defs.append(Definition(text=text, example=example or None))
+        if defs:
+            entries.append(LexicalEntry(part_of_speech=pos, definitions=defs))
+    return entries
 
 
 def _strip_html(fragment: str) -> str:
