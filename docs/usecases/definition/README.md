@@ -10,4 +10,4 @@ definition lookup, separate from `WordListPort`'s pattern matching). Not user-sc
 
 | Method | Returns | Description |
 |---|---|---|
-| `lookup(word)` | `dict` | Definitions grouped by part of speech: `{word, entries: [{part_of_speech, definitions: [{text, example}]}]}`. Raises `DefinitionNotFound` if the word isn't found. |
+| [`lookup(word)`](lookup.md) | `dict` | Definitions grouped by part of speech: `{word, entries: [{part_of_speech, definitions: [{text, example}]}]}`. Raises `DefinitionNotFound` if the word isn't found. |

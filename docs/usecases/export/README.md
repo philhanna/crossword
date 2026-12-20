@@ -13,11 +13,11 @@ puzzle then delegates to the matching adapter.
 
 | Method | Returns |
 |---|---|
-| `export_puzzle_to_acrosslite(name)` | `bytes` |
-| `export_puzzle_to_xml(name)` | `str` |
-| `export_puzzle_to_nytimes(name)` | `bytes` |
-| `export_puzzle_to_solver_pdf(name)` | `bytes` |
-| `export_puzzle_to_solved_pdf(name)` | `bytes` |
-| `export_puzzle_to_puz(name)` | `bytes` |
-| `export_puzzle_to_xd(name)` | `str` |
-| `export_puzzle_to_ipuz(name)` | `str` |
+| [`export_puzzle_to_acrosslite(name)`](export_puzzle_to_acrosslite.md) | `str` |
+| [`export_puzzle_to_xml(name)`](export_puzzle_to_xml.md) | `str` |
+| [`export_puzzle_to_nytimes(name)`](export_puzzle_to_nytimes.md) | `bytes` |
+| [`export_puzzle_to_solver_pdf(name)`](export_puzzle_to_solver_pdf.md) | `bytes` |
+| [`export_puzzle_to_solved_pdf(name)`](export_puzzle_to_solved_pdf.md) | `bytes` |
+| [`export_puzzle_to_puz(name)`](export_puzzle_to_puz.md) | `bytes` |
+| [`export_puzzle_to_xd(name)`](export_puzzle_to_xd.md) | `str` |
+| [`export_puzzle_to_ipuz(name)`](export_puzzle_to_ipuz.md) | `str` |

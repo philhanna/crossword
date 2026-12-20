@@ -12,4 +12,4 @@ the result. Design: [autofill.md](../../dev/autofill.md) and
 
 | Method | Returns | Description |
 |---|---|---|
-| `autofill(puzzle, time_limit=DEFAULT_TIME_LIMIT, seed=None, area=None)` | `AutofillResult` | Search for a fill of every incomplete word, or only those with a blank square inside `area`. Does not save. On failure the result carries a readable `message`. |
+| [`autofill(puzzle, time_limit=DEFAULT_TIME_LIMIT, seed=None, area=None)`](autofill.md) | `AutofillResult` | Search for a fill of every incomplete word, or only those with a blank square inside `area`. Does not save. On failure the result carries a readable `message`. |
