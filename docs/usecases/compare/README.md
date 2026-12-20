@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [compare_use_cases.py](../../../crossword/use_cases/compare_use_cases.py)
+- **Source:** [compare_use_cases.py](../../../crossword/usecases/compare_use_cases.py)
 - **Injected ports:** `PersistencePort`, `ImportUseCases`
 
 Every method below takes `user_id` as its first argument (persistence and

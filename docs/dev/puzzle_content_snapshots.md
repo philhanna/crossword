@@ -32,10 +32,10 @@ Every code path that writes a `puzzle_state_history` row also happens to
 run right after that JSON blob is already up to date:
 
 - `create_puzzle` saves the new puzzle, then sets state to `draft`
-  ([puzzle_use_cases.py:84-85](../../crossword/use_cases/puzzle_use_cases.py#L84-L85)).
+  ([puzzle_use_cases.py:84-85](../../crossword/usecases/puzzle_use_cases.py#L84-L85)).
 - `copy_puzzle` (used for both "Save" and "Save As") saves the new content,
   then records a fresh history row
-  ([puzzle_use_cases.py:162-163](../../crossword/use_cases/puzzle_use_cases.py#L162-L163)).
+  ([puzzle_use_cases.py:162-163](../../crossword/usecases/puzzle_use_cases.py#L162-L163)).
 - The state-change dialog ("Mark as submitted", "Mark as published", etc.)
   calls `set_puzzle_state` directly. It doesn't touch content, so whatever is
   already saved is the current content.
@@ -70,7 +70,7 @@ whatever it looked like a moment ago is gone the instant the new content is
 saved.
 
 So `_auto_set_state_on_save`
-([puzzle_use_cases.py:166-184](../../crossword/use_cases/puzzle_use_cases.py#L166-L184))
+([puzzle_use_cases.py:166-184](../../crossword/usecases/puzzle_use_cases.py#L166-L184))
 needs to always write a row on every save, whether or not state itself is
 changing:
 
@@ -212,7 +212,7 @@ The safest way to bring back an old version is to treat it exactly like
 opening a puzzle for editing — not to silently overwrite the live puzzle.
 The app already has a working-copy pattern for exactly this kind of "let the
 user review before committing" flow: `open_puzzle_for_editing`
-([puzzle_use_cases.py:283-308](../../crossword/use_cases/puzzle_use_cases.py#L283-L308))
+([puzzle_use_cases.py:283-308](../../crossword/usecases/puzzle_use_cases.py#L283-L308))
 loads a puzzle, clears its undo/redo stacks, and saves it under a fresh
 `__wc__<name>__<uuid>` name that the editor then opens.
 

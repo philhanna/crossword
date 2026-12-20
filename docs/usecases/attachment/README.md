@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [attachment_use_cases.py](../../../crossword/use_cases/attachment_use_cases.py)
+- **Source:** [attachment_use_cases.py](../../../crossword/usecases/attachment_use_cases.py)
 - **Injected ports:** `PersistencePort`, `FilePort`
 
 Every method below takes `user_id` as its first argument (persistence and

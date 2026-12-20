@@ -28,14 +28,14 @@ from crossword.adapters.wiktionary_api_definition_adapter import WiktionaryAPIDe
 from crossword.adapters.flat_file_word_list_adapter import FlatFileWordListAdapter
 from crossword.adapters.sqlite_persistence_adapter import SQLitePersistenceAdapter
 from crossword.adapters.local_file_adapter import LocalFileAdapter
-from crossword.use_cases.attachment_use_cases import AttachmentUseCases
-from crossword.use_cases.autofill_use_cases import AutofillUseCases
-from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
-from crossword.use_cases.word_use_cases import WordUseCases
-from crossword.use_cases.export_use_cases import ExportUseCases
-from crossword.use_cases.import_use_cases import ImportUseCases
-from crossword.use_cases.definition_use_cases import DefinitionUseCases
-from crossword.use_cases.compare_use_cases import CompareUseCases
+from crossword.usecases.attachment_use_cases import AttachmentUseCases
+from crossword.usecases.autofill_use_cases import AutofillUseCases
+from crossword.usecases.puzzle_use_cases import PuzzleUseCases
+from crossword.usecases.word_use_cases import WordUseCases
+from crossword.usecases.export_use_cases import ExportUseCases
+from crossword.usecases.import_use_cases import ImportUseCases
+from crossword.usecases.definition_use_cases import DefinitionUseCases
+from crossword.usecases.compare_use_cases import CompareUseCases
 
 # Registry of selectable DefinitionProviderPort implementations, keyed by the
 # 'definition_provider' config value.

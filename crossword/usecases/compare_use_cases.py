@@ -1,4 +1,4 @@
-# crossword.use_cases.compare_use_cases
+# crossword.usecases.compare_use_cases
 """
 Compare use cases — show the differences between two puzzles.
 
@@ -10,8 +10,8 @@ Public interface:
 from crossword import Puzzle
 from crossword.ports.import_port import PuzzleImportError
 from crossword.ports.persistence_port import PersistencePort, PersistenceError
-from crossword.use_cases.import_use_cases import ImportUseCases
-from crossword.use_cases.puzzle_source import PuzzleSource
+from crossword.usecases.import_use_cases import ImportUseCases
+from crossword.usecases.puzzle_source import PuzzleSource
 
 
 class PuzzleCompareError(Exception):

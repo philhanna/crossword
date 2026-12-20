@@ -146,7 +146,7 @@ likely to go first, and an 85 always goes before a 55.
 
 This is cheap. The lookup that finds the words matching a pattern
 (`_LengthIndex` in
-[autofill_use_cases.py](../../crossword/use_cases/autofill_use_cases.py)) keeps
+[autofill_use_cases.py](../../crossword/usecases/autofill_use_cases.py)) keeps
 each length's words in a fixed order and finds matches by position in that
 order. If that order is best score first, the matches already come out best
 first, and only the shuffling within each band is left to do. That is no more

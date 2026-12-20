@@ -1,4 +1,4 @@
-# crossword.use_cases.puzzle_source
+# crossword.usecases.puzzle_source
 import re
 from dataclasses import dataclass
 
@@ -29,7 +29,7 @@ class PuzzleSource:
         file path; anything else is a puzzle name in the database. A database
         name may end in "@N" or "@-N" (digits only) to pick a saved version.
         """
-        from crossword.use_cases.import_use_cases import is_import_file_name
+        from crossword.usecases.import_use_cases import is_import_file_name
 
         if is_import_file_name(text):
             return PuzzleSource(PuzzleSource.FILE, text)

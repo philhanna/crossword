@@ -8,7 +8,7 @@ from crossword.ports.persistence_port import (
     AttachmentExistsError, AttachmentNotFoundError, PuzzleNotFoundError,
 )
 from crossword.tests import TestPuzzle
-from crossword.use_cases.attachment_use_cases import MAX_SIZE, AttachmentUseCases
+from crossword.usecases.attachment_use_cases import MAX_SIZE, AttachmentUseCases
 
 
 @pytest.fixture

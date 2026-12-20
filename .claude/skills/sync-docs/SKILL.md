@@ -94,7 +94,7 @@ against a docstring summary or another doc.
 **README architecture table** (`## Architecture`):
 
 ```bash
-ls crossword/ports crossword/adapters crossword/use_cases frontend/static/js
+ls crossword/ports crossword/adapters crossword/usecases frontend/static/js
 ```
 
 **README requirements and setup** (`## Requirements`, `## Setup`): compare
@@ -121,7 +121,7 @@ grep -n "host\|port" crossword/http_server/main.py
 **docs/usecases/** — `usecases.md` holds the class table; each class has its method table in `<name>/README.md`:
 
 ```bash
-grep -n "^class \|^    def [a-z]" crossword/use_cases/*.py
+grep -n "^class \|^    def [a-z]" crossword/usecases/*.py
 grep -rn "UseCases(" crossword/wiring/__init__.py
 ```
 

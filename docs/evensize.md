@@ -53,7 +53,7 @@ Odd sizes and symmetry are enforced in a few separate places, not one:
 
 **Odd sizes are enforced by the UI and the grid generator, not the backend.**
 - `PuzzleUseCases.create_puzzle()`
-  ([puzzle_use_cases.py:86](../crossword/use_cases/puzzle_use_cases.py#L86))
+  ([puzzle_use_cases.py:86](../crossword/usecases/puzzle_use_cases.py#L86))
   accepts any size of 1 or more already. Even sizes work in the domain
   model as they are: with an even size, no cell is its own mirror.
 - The New puzzle dialog refuses even numbers

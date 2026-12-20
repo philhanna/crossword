@@ -7,7 +7,7 @@ from unittest.mock import Mock
 from crossword import Grid, Puzzle
 from crossword.domain import puzzle_state as ps
 from crossword.tests import TestPuzzle
-from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
+from crossword.usecases.puzzle_use_cases import PuzzleUseCases
 from crossword.ports.persistence_port import PersistenceError
 
 
@@ -811,7 +811,7 @@ class TestPuzzleUseCasesGetFillOrder:
         puzzle_uc = PuzzleUseCases(mock_persistence, word_uc=self._StubWordUseCases())
         mock_persistence.load_puzzle.return_value = test_puzzle
 
-        with patch("crossword.use_cases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
+        with patch("crossword.usecases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
             mock_instance = MockAnalyzer.return_value
             mock_instance.rank_slots.return_value = []
             puzzle_uc.get_fill_order(1, "my_puzzle")
@@ -825,7 +825,7 @@ class TestPuzzleUseCasesGetFillOrder:
         puzzle_uc = PuzzleUseCases(mock_persistence, word_uc=self._StubWordUseCases())
         mock_persistence.load_puzzle.return_value = test_puzzle
 
-        with patch("crossword.use_cases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
+        with patch("crossword.usecases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
             mock_instance = MockAnalyzer.return_value
             mock_instance.rank_slots.return_value = []
             puzzle_uc.get_fill_order(1, "my_puzzle")
@@ -840,7 +840,7 @@ class TestPuzzleUseCasesGetFillOrder:
         puzzle_uc = PuzzleUseCases(mock_persistence, word_uc=self._StubWordUseCases())
         mock_persistence.load_puzzle.return_value = test_puzzle
 
-        with patch("crossword.use_cases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
+        with patch("crossword.usecases.puzzle_use_cases.FillPriorityAnalyzer") as MockAnalyzer:
             mock_instance = MockAnalyzer.return_value
             mock_instance.rank_slots.return_value = []
             puzzle_uc.get_fill_order(1, "my_puzzle")

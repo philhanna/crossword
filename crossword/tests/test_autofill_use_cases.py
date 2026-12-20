@@ -8,9 +8,9 @@ from unittest.mock import Mock
 from crossword import Grid, Puzzle
 from crossword.adapters.flat_file_word_list_adapter import FlatFileWordListAdapter
 from crossword.domain.area import Area
-from crossword.use_cases import autofill_use_cases
-from crossword.use_cases.autofill_use_cases import AutofillError, AutofillUseCases
-from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
+from crossword.usecases import autofill_use_cases
+from crossword.usecases.autofill_use_cases import AutofillError, AutofillUseCases
+from crossword.usecases.puzzle_use_cases import PuzzleUseCases
 
 THREE_LETTER_WORDS = """
     ace ale ant ape arc are ark art ash ate bad bag bar bat bed bee bet bit

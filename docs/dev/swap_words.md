@@ -260,7 +260,7 @@ adding a new entry kind needs no data change.
 ### 2. The use case (application layer)
 
 New method on `PuzzleUseCases` in
-[puzzle_use_cases.py](../../crossword/use_cases/puzzle_use_cases.py):
+[puzzle_use_cases.py](../../crossword/usecases/puzzle_use_cases.py):
 
 `swap_words(user_id, name, direction, seq_a, seq_b) -> Puzzle`
 

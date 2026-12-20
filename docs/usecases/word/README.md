@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [word_use_cases.py](../../../crossword/use_cases/word_use_cases.py)
+- **Source:** [word_use_cases.py](../../../crossword/usecases/word_use_cases.py)
 - **Injected ports:** `WordListPort`
 
 Word-list lookups, pattern-based suggestions, and crossing-letter constraint

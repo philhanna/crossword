@@ -100,7 +100,7 @@ the whole puzzle, which is what the user chose not to do.
 ## How it works
 
 The search is the one in
-[autofill_use_cases.py](../../crossword/use_cases/autofill_use_cases.py),
+[autofill_use_cases.py](../../crossword/usecases/autofill_use_cases.py),
 with one new idea: it knows which words it has to fill.
 
 - It chooses only from the chosen words, still taking the one with the

@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [definition_use_cases.py](../../../crossword/use_cases/definition_use_cases.py)
+- **Source:** [definition_use_cases.py](../../../crossword/usecases/definition_use_cases.py)
 - **Injected ports:** `DefinitionProviderPort`
 
 Looks up dictionary definitions for a word (used by the word editor's

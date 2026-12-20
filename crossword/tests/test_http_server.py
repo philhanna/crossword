@@ -18,7 +18,7 @@ from crossword.ports.persistence_port import (
 )
 from crossword.tests import TestPuzzle
 from crossword.domain.area import Area
-from crossword.use_cases.autofill_use_cases import AutofillError
+from crossword.usecases.autofill_use_cases import AutofillError
 
 
 @pytest.fixture

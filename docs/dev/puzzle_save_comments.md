@@ -30,9 +30,9 @@ the requirement:
 - Backend: `handle_copy_puzzle`
   ([puzzle_routes.py:68](../../crossword/http_server/puzzle_routes.py#L68))
   calls `PuzzleUseCases.copy_puzzle()`
-  ([puzzle_use_cases.py:139](../../crossword/use_cases/puzzle_use_cases.py#L139)),
+  ([puzzle_use_cases.py:139](../../crossword/usecases/puzzle_use_cases.py#L139)),
   which saves the new content and then calls `_auto_set_state_on_save()`
-  ([puzzle_use_cases.py:167](../../crossword/use_cases/puzzle_use_cases.py#L167)),
+  ([puzzle_use_cases.py:167](../../crossword/usecases/puzzle_use_cases.py#L167)),
   the method that writes the `puzzle_state_history` row.
 
 A brand-new puzzle's very first Save also goes through this same path:
@@ -44,11 +44,11 @@ kind of save — first save, Save, Save As — already passes through it.
 
 **What's deliberately out of scope**, because it isn't "a save" in this
 sense: `create_puzzle()`
-([puzzle_use_cases.py:65](../../crossword/use_cases/puzzle_use_cases.py#L65))
+([puzzle_use_cases.py:65](../../crossword/usecases/puzzle_use_cases.py#L65))
 writes the very first history row when a puzzle is created (before the
 user has typed anything), and the state-transition dialog ("Mark as
 submitted", etc.) calls `PuzzleUseCases.set_puzzle_state()`
-([puzzle_use_cases.py:236](../../crossword/use_cases/puzzle_use_cases.py#L236))
+([puzzle_use_cases.py:236](../../crossword/usecases/puzzle_use_cases.py#L236))
 directly. Both of those call `persistence.set_puzzle_state()` too, so both
 also produce a `puzzle_state_history` row — but neither is triggered by the
 Save/Save As buttons, and requiring a comment there would mean prompting
@@ -136,7 +136,7 @@ def copy_puzzle(self, user_id: int, source_name: str, new_name: str, comment: st
 ```
 
 `_auto_set_state_on_save()`
-([puzzle_use_cases.py:167](../../crossword/use_cases/puzzle_use_cases.py#L167))
+([puzzle_use_cases.py:167](../../crossword/usecases/puzzle_use_cases.py#L167))
 takes the same `comment` and forwards it to
 `persistence.set_puzzle_state(..., comment=comment)` on both branches (the
 still-on-the-ladder branch and the past-the-ladder carry-forward branch) —
@@ -283,7 +283,7 @@ gets when there's nothing to show.
 ## Restoring an old version doesn't need special handling
 
 `restore_puzzle_from_history()`
-([puzzle_use_cases.py:329](../../crossword/use_cases/puzzle_use_cases.py#L329))
+([puzzle_use_cases.py:329](../../crossword/usecases/puzzle_use_cases.py#L329))
 opens an old snapshot as a new working copy — it doesn't call
 `copy_puzzle`, so it doesn't need a comment itself (restoring isn't a
 save; nothing is written to history until the user acts on the restored

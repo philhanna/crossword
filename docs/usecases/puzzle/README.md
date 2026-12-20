@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [puzzle_use_cases.py](../../../crossword/use_cases/puzzle_use_cases.py)
+- **Source:** [puzzle_use_cases.py](../../../crossword/usecases/puzzle_use_cases.py)
 - **Injected ports:** `PersistencePort`, optionally `word_uc` (`WordUseCases`), `grid_generator`, `autofill_uc` (`AutofillUseCases`)
 
 Every method below takes `user_id` as its first argument (persistence and

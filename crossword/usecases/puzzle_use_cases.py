@@ -43,9 +43,9 @@ from crossword.domain.area import Area
 from crossword.domain import puzzle_state as ps
 from crossword.domain.fill_priority import FillPriorityAnalyzer
 from crossword.domain.word import Word
-from crossword.use_cases.autofill_use_cases import AutofillError
+from crossword.usecases.autofill_use_cases import AutofillError
 from crossword.ports.persistence_port import PersistencePort, PuzzleNotFoundError
-from crossword.use_cases._name_validation import validate_new_public_name, validate_public_name
+from crossword.usecases._name_validation import validate_new_public_name, validate_public_name
 
 logger = logging.getLogger(__name__)
 

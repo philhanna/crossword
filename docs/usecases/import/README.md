@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [import_use_cases.py](../../../crossword/use_cases/import_use_cases.py)
+- **Source:** [import_use_cases.py](../../../crossword/usecases/import_use_cases.py)
 - **Injected ports:** `PersistencePort` + one import adapter per format
 
 Every method below takes `user_id` as its first argument (persistence and

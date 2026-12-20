@@ -14,7 +14,7 @@ from crossword.adapters.solver_pdf_export_adapter import SolverPdfExportAdapter
 from crossword.domain.to_svg import GridToSVG, PuzzleToSVG
 from crossword.http_server.main import create_app
 from crossword.http_server.puzzle_response import puzzle_response
-from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
+from crossword.usecases.puzzle_use_cases import PuzzleUseCases
 
 
 @pytest.fixture

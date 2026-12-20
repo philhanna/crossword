@@ -49,7 +49,7 @@ reintroduces that lock.
 - Adapter implementations:
   [sqlite_persistence_adapter.py:188-307](../../crossword/adapters/sqlite_persistence_adapter.py#L188-L307).
 - Use cases:
-  [puzzle_use_cases.py](../../crossword/use_cases/puzzle_use_cases.py) —
+  [puzzle_use_cases.py](../../crossword/usecases/puzzle_use_cases.py) —
   `create_puzzle` (63-83, does **not** set state explicitly — relies on the
   column `DEFAULT 'draft'`), `copy_puzzle` (136-162, calls
   `_auto_set_state_on_save`), `_auto_set_state_on_save` (164-167),
@@ -210,7 +210,7 @@ name) -> list[dict]`, returning every row oldest-to-newest, for a future
 
 - **`create_puzzle` needs a real fix, not just a passthrough.** Today it
   relies on the `state` column's `DEFAULT 'draft'` and never calls any state
-  method — [puzzle_use_cases.py:63-83](../../crossword/use_cases/puzzle_use_cases.py#L63-L83).
+  method — [puzzle_use_cases.py:63-83](../../crossword/usecases/puzzle_use_cases.py#L63-L83).
   Once the column (and its default) is gone, a freshly created puzzle has
   *no* history row until its first Save/Save As (which goes through
   `copy_puzzle` → `_auto_set_state_on_save`). Add an explicit
@@ -222,7 +222,7 @@ name) -> list[dict]`, returning every row oldest-to-newest, for a future
   underneath moves from update to insert.
 - `open_puzzle_for_editing`: no change — it saves the working copy via
   `persistence.save_puzzle` directly
-  ([puzzle_use_cases.py:253-278](../../crossword/use_cases/puzzle_use_cases.py#L253-L278)),
+  ([puzzle_use_cases.py:253-278](../../crossword/usecases/puzzle_use_cases.py#L253-L278)),
   never through `copy_puzzle`, so working copies (`__wc__…`, `__new__…`)
   still never get a history row. Worth a new test asserting this explicitly:
   under the column design a wc row silently got the column default and was

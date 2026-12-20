@@ -36,7 +36,7 @@ they already converge on one function:
   with a `text` field
   ([puzzle_routes.py:237](../../crossword/http_server/puzzle_routes.py#L237)),
   which calls `PuzzleUseCases.set_word_clue()`
-  ([puzzle_use_cases.py:508](../../crossword/use_cases/puzzle_use_cases.py#L508)).
+  ([puzzle_use_cases.py:508](../../crossword/usecases/puzzle_use_cases.py#L508)).
 - **Typing letters directly into a word on the grid** doesn't save anything
   keystroke by keystroke. `_peKeydown`
   ([keyboard.js:19](../../frontend/static/js/editor/keyboard.js#L19)) just
@@ -50,7 +50,7 @@ they already converge on one function:
 So both "ways of typing a word" are really the same save operation under
 the hood. `set_word_clue()` applies the new text by calling
 `puzzle.set_text(seq, word_dir, text)`
-([puzzle_use_cases.py:560](../../crossword/use_cases/puzzle_use_cases.py#L560)),
+([puzzle_use_cases.py:560](../../crossword/usecases/puzzle_use_cases.py#L560)),
 which lands in `Puzzle.set_text()`
 ([puzzle.py:97](../../crossword/domain/puzzle.py#L97)). That one method is
 the natural place to block a duplicate — catch it there, and both the word
@@ -59,7 +59,7 @@ individually.
 
 There is a third endpoint, `PUT /api/puzzles/<name>/cells/<r>/<c>` →
 `set_cell_letter()`
-([puzzle_use_cases.py:443](../../crossword/use_cases/puzzle_use_cases.py#L443)),
+([puzzle_use_cases.py:443](../../crossword/usecases/puzzle_use_cases.py#L443)),
 which writes a single letter straight into the grid without going through
 `Word.set_text()` at all. It's documented in the Swagger spec but nothing
 in the current frontend calls it — grepping `frontend/` turns up no
@@ -181,7 +181,7 @@ Three things about where this hooks in are worth calling out:
   did, a user could get stuck unable to undo their way out of a puzzle
   state — so replay is exempt. Every real, user-initiated edit goes through
   `Puzzle.set_text()` with the default `undo=True`
-  ([puzzle_use_cases.py:560](../../crossword/use_cases/puzzle_use_cases.py#L560)),
+  ([puzzle_use_cases.py:560](../../crossword/usecases/puzzle_use_cases.py#L560)),
   so this is the path that actually needs blocking.
 - **Compares against every *other* word, not itself.** Without excluding
   `(seq, direction)`, saving a word would always "conflict" with its own
@@ -191,7 +191,7 @@ Three things about where this hooks in are worth calling out:
   a guarded fallback for the case where a locked word's text is changed
   anyway: it unlocks the word first, so the write isn't silently dropped by
   `Puzzle.set_cell()`
-  ([puzzle_use_cases.py:552-557](../../crossword/use_cases/puzzle_use_cases.py#L552-L557)).
+  ([puzzle_use_cases.py:552-557](../../crossword/usecases/puzzle_use_cases.py#L552-L557)).
   The UI never triggers this today — the Answer field is disabled while a
   word is locked — so this only matters if some future path forces an edit
   through anyway. Since that's already treated as a deliberate override,
@@ -210,9 +210,9 @@ Three things about where this hooks in are worth calling out:
 This raises a plain `ValueError`, which is the pattern already used
 elsewhere for rejecting bad input — for example
 `set_cell_letter()`
-([puzzle_use_cases.py:459-472](../../crossword/use_cases/puzzle_use_cases.py#L459-L472))
+([puzzle_use_cases.py:459-472](../../crossword/usecases/puzzle_use_cases.py#L459-L472))
 and the "name already exists" check in
-[_name_validation.py:9-18](../../crossword/use_cases/_name_validation.py#L9-L18).
+[_name_validation.py:9-18](../../crossword/usecases/_name_validation.py#L9-L18).
 
 ## The error reaches the user with no new frontend code
 
@@ -236,7 +236,7 @@ treatment because one already has full puzzle context and the other
 doesn't.
 
 **`get_ranked_suggestions()`**
-([word_use_cases.py:171](../../crossword/use_cases/word_use_cases.py#L171))
+([word_use_cases.py:171](../../crossword/usecases/word_use_cases.py#L171))
 is the one actually used by default in the word editor (the "constrained"
 checkbox is checked by default —
 [word-editor.js:184](../../frontend/static/js/editor/word-editor.js#L184)). It's
@@ -256,7 +256,7 @@ candidates = [c for c in candidates if not find_duplicate(c.upper(), others)]
 ```
 
 **`get_suggestions(pattern)`**
-([word_use_cases.py:28](../../crossword/use_cases/word_use_cases.py#L28))
+([word_use_cases.py:28](../../crossword/usecases/word_use_cases.py#L28))
 is the "unconstrained" mode (checkbox unchecked —
 `_fetchPatternSuggestions()`,
 [word-editor.js:308](../../frontend/static/js/editor/word-editor.js#L308)). Today

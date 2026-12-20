@@ -2,7 +2,7 @@
 
 [All use cases](../usecases.md)
 
-- **Source:** [autofill_use_cases.py](../../../crossword/use_cases/autofill_use_cases.py)
+- **Source:** [autofill_use_cases.py](../../../crossword/usecases/autofill_use_cases.py)
 - **Injected ports:** `WordListPort`
 
 Fills a puzzle's incomplete words from the word list. Not user-scoped: it works

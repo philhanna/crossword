@@ -1,6 +1,6 @@
 # Use Cases
 
-The application layer (`crossword/use_cases/`) implements business logic by
+The application layer (`crossword/usecases/`) implements business logic by
 coordinating domain models (`Grid`, `Puzzle`, `Word`) and ports. It has no
 framework or HTTP dependencies. Each use-case class takes its ports via
 constructor injection; all are instantiated once in `crossword/wiring/__init__.py`

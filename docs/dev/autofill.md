@@ -3,7 +3,7 @@
 ## Status
 
 Implemented. The code is in
-[autofill_use_cases.py](../../crossword/use_cases/autofill_use_cases.py), with
+[autofill_use_cases.py](../../crossword/usecases/autofill_use_cases.py), with
 `Puzzle.apply_fill` in [puzzle.py](../../crossword/domain/puzzle.py), the
 `POST /api/puzzles/{name}/autofill` route, and an Autofill button in the
 editor toolbar. Where the result differs from the plan below:

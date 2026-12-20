@@ -4,7 +4,7 @@ Unit tests for WordUseCases
 
 import pytest
 from unittest.mock import Mock
-from crossword.use_cases.word_use_cases import WordUseCases
+from crossword.usecases.word_use_cases import WordUseCases
 
 
 @pytest.fixture

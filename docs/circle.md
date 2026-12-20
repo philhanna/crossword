@@ -37,7 +37,7 @@ There are two subclasses:
   ([nytimes_export_adapter.py:74](../crossword/adapters/nytimes_export_adapter.py#L74)),
   and the dashboard thumbnail
   (`PuzzleUseCases.get_puzzle_preview()`,
-  [puzzle_use_cases.py:793](../crossword/use_cases/puzzle_use_cases.py#L793)).
+  [puzzle_use_cases.py:793](../crossword/usecases/puzzle_use_cases.py#L793)).
 
 **Browser: `buildPuzzleSvg()` in [grid-svg.js](../frontend/static/js/svg/grid-svg.js#L7).**
 It builds the editor grid from the API response, in both Puzzle mode and
@@ -132,7 +132,7 @@ circles don't affect the fill order. Before changing anything it raises
 can only be changed in Puzzle mode". This means the "not in Grid mode"
 rule is enforced by the backend as well as the UI.
 
-`_replay()` ([puzzle_use_cases.py:663](../crossword/use_cases/puzzle_use_cases.py#L663))
+`_replay()` ([puzzle_use_cases.py:663](../crossword/usecases/puzzle_use_cases.py#L663))
 needs no change: it compares word texts before and after, and a circle
 changes no text, so no clues are cleared.
 

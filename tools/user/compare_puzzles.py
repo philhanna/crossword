@@ -30,9 +30,9 @@ sys.path.insert(0, ".")
 from crossword import init_config
 from crossword.adapters import SQLitePersistenceAdapter
 from crossword.adapters.acrosslite_import_adapter import AcrossLiteImportAdapter
-from crossword.use_cases.compare_use_cases import CompareUseCases, PuzzleCompareError
-from crossword.use_cases.import_use_cases import ImportUseCases
-from crossword.use_cases.puzzle_source import PuzzleSource
+from crossword.usecases.compare_use_cases import CompareUseCases, PuzzleCompareError
+from crossword.usecases.import_use_cases import ImportUseCases
+from crossword.usecases.puzzle_source import PuzzleSource
 
 
 def main() -> None:

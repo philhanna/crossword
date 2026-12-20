@@ -1,4 +1,4 @@
-# crossword.use_cases.import_use_cases
+# crossword.usecases.import_use_cases
 """
 Import use cases — create puzzles from external file formats.
 
@@ -20,7 +20,7 @@ from crossword.adapters.puz_import_adapter import PuzImportAdapter
 from crossword.adapters.xd_import_adapter import XdImportAdapter
 from crossword.ports.import_port import PuzzleImportError
 from crossword.ports.persistence_port import PersistencePort
-from crossword.use_cases._name_validation import validate_new_public_name
+from crossword.usecases._name_validation import validate_new_public_name
 
 logger = logging.getLogger(__name__)
 
