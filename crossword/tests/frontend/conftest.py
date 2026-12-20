@@ -73,6 +73,8 @@ def _server_env(tmp_path_factory):
         settings_file.write_text(initial_settings)
         conn = sqlite3.connect(db_file)
         try:
+            conn.execute("DELETE FROM puzzle_attachment_versions")
+            conn.execute("DELETE FROM puzzle_attachments")
             conn.execute("DELETE FROM puzzle_state_history")
             conn.execute("DELETE FROM puzzles")
             conn.commit()

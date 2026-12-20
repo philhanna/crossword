@@ -75,7 +75,13 @@ def copy_puzzle(name: str, body: CopyPuzzleBody, app: Container, user_id: UserId
     if not body.comment or not body.comment.strip():
         raise ApiError(400, "Missing or invalid 'comment'")
     with puzzle_errors(name):
+        # Only a new puzzle takes the links; an overwritten one keeps its own
+        source = body.attachments_from
+        if source and new_name in app.puzzle_uc.list_puzzles(user_id):
+            source = None
         puzzle = app.puzzle_uc.copy_puzzle(user_id, name, new_name, body.comment)
+        if source:
+            app.attachment_uc.copy_links(user_id, source, new_name)
     return {**puzzle_response(puzzle), "name": new_name}
 
 

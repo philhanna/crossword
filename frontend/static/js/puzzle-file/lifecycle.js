@@ -15,6 +15,9 @@ import { updateMenu } from '../ui/menu.js';
 import { showMessageLine, showRequestError } from '../ui/message-line.js';
 import { showView } from '../ui/view.js';
 import {
+    reportAttachmentSync, syncAttachments,
+} from '../editor/attachments-panel.js';
+import {
     _settlePuzzleEditingBeforeSave, renderPuzzleEditor, renderPuzzleEditorLhs,
     resetEditor,
 } from '../editor/editor.js';
@@ -151,6 +154,7 @@ export async function _openWorkingCopyInEditor(name, wn) {
     AppState.puzzleSavedHash   = _hash(puzzleData.puzzle);
     resetEditor();
     showView('editor');
+    reportAttachmentSync(await syncAttachments());
 }
 
 // ---------------------------------------------------------------------------
@@ -161,12 +165,16 @@ async function do_puzzle_save() {
     const wn   = AppState.puzzleWorkingName;
     const name = AppState.puzzleName;
     if (!name) { do_puzzle_save_as(); return; }
+
+    // Attached files can have changed even when the puzzle has not
+    const sync = await syncAttachments();
     const isDirty = AppState.puzzleSavedHash !== null &&
         _hash(AppState.puzzleData.puzzle) !== AppState.puzzleSavedHash;
-    if (!isDirty) return;
+    if (!isDirty) { reportAttachmentSync(sync); return; }
     const comment = await askText('Save puzzle', 'What changed?');
     if (comment === null) return;
     await _doPuzzleSave(wn, name, comment);
+    reportAttachmentSync(sync, { onlyProblems: true });
 }
 
 async function _doPuzzleSave(wn, name, comment) {
@@ -192,7 +200,9 @@ async function do_puzzle_save_as() {
     try {
         await _settlePuzzleEditingBeforeSave();
         if (!await confirmOverwriteIfExists('puzzle', newName)) return;
+        const sync = await syncAttachments();
         await _savePuzzleAsName(newName, comment);
+        reportAttachmentSync(sync, { onlyProblems: true });
     } catch (e) { showRequestError('Error saving puzzle', e); }
 }
 
@@ -204,7 +214,8 @@ async function _listSavedPuzzleNames() {
 async function _savePuzzleAsName(newName, comment) {
     const wn = AppState.puzzleWorkingName;
     await apiFetch('POST',
-        `/api/puzzles/${encodeURIComponent(wn)}/copy`, { new_name: newName, comment });
+        `/api/puzzles/${encodeURIComponent(wn)}/copy`,
+        { new_name: newName, comment, attachments_from: AppState.puzzleName });
     AppState.puzzleSavedHash = _hash(AppState.puzzleData.puzzle);
     if (!AppState.puzzleName) {
         // New (never-saved) puzzle: assign the name and clean up the __new__ entry
@@ -259,7 +270,9 @@ async function do_puzzle_close() {
             `Puzzle <b>${escapeHtml(name)}</b> has unsaved changes. Close without saving?`);
         if (!confirmed) return;
     }
+    const sync = await syncAttachments();
     await _doPuzzleCloseConfirmed();
+    reportAttachmentSync(sync, { onlyProblems: true });
 }
 
 async function _doPuzzleCloseConfirmed() {
@@ -336,7 +349,8 @@ async function do_puzzle_delete_current() {
 
 function confirmDelete(name) {
     return askConfirm('Delete puzzle',
-        `Are you sure you want to delete puzzle <b>'${escapeHtml(name)}'</b>?`);
+        `Are you sure you want to delete puzzle <b>'${escapeHtml(name)}'</b>? ` +
+        'Its attachments and their stored versions will be deleted too. Files on disk are not touched.');
 }
 
 // ---------------------------------------------------------------------------

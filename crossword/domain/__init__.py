@@ -11,4 +11,6 @@ from .word import *
 from .puzzle import *
 from .to_svg import *
 from .grid_generator import GridGenerator
+from .attachment import Attachment
+from .attachment_version import AttachmentVersion
 from .definition import PartOfSpeech, Definition, LexicalEntry, WordResult

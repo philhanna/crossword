@@ -16,6 +16,9 @@ import { showMessageLine, showRequestError } from '../ui/message-line.js';
 import {
     areaFillButtons, attachAreaDrag, isAreaFillOn, startAreaFill, stopAreaFill,
 } from './area-fill.js';
+import {
+    forgetAttachments, renderAttachmentsPanel,
+} from './attachments-panel.js';
 import { renderClues, restoreCluesScroll, saveCluesScroll } from './clues-panel.js';
 import {
     cachedFillOrder, do_puzzle_fill_order, fillOrder, forgetFillOrders,
@@ -49,8 +52,8 @@ registerActions({
     'sidebar-tab':  (el) => switchSidebarTab(el.dataset.tab),
 });
 
-// Which sidebar panel shows: 'clues', 'word', 'stats' or 'fill-order' in
-// Puzzle mode; 'grid' or 'stats' in Grid mode. While the word editor is open
+// Which sidebar panel shows: 'clues', 'word', 'stats', 'fill-order' or
+// 'files' in Puzzle mode; 'grid', 'stats' or 'files' in Grid mode. While the word editor is open
 // it shows regardless.
 const sidebar = { tab: 'clues' };
 
@@ -71,6 +74,7 @@ export function resetEditor() {
     sidebar.tab = 'clues';
     forgetStats();
     forgetFillOrders();
+    forgetAttachments();
     forgetGridChanges();
 }
 
@@ -303,10 +307,12 @@ ${modeSpecific}`;
 export function renderPuzzleEditorRhs() {
     const mode      = _currentEditorMode();
     const activeTab = _getActiveTab(mode);
-    const tabList   = mode === 'grid' ? ['grid', 'stats'] : ['word', 'clues'];
+    const tabList   = mode === 'grid' ? ['grid', 'stats', 'files'] : ['word', 'clues', 'files'];
     let contentHtml;
 
-    if (mode === 'grid') {
+    if (activeTab === 'files') {
+        contentHtml = renderAttachmentsPanel();
+    } else if (mode === 'grid') {
         contentHtml = activeTab === 'stats' && statsLoaded()
             ? renderStatsPanel()
             : renderGridModePanel();
@@ -342,13 +348,13 @@ export function renderPuzzleEditorRhs() {
 }
 
 function _getActiveTab(mode) {
-    if (mode === 'grid') return sidebar.tab === 'stats' ? 'stats' : 'grid';
+    if (mode === 'grid') return ['stats', 'files'].includes(sidebar.tab) ? sidebar.tab : 'grid';
     if (_isWordEditorOpen()) return 'word';
     return sidebar.tab;
 }
 
 function renderSidebarTabs(activeTab, tabs) {
-    const labels = { clues: 'Clues', word: 'Word', stats: 'Stats', 'fill-order': 'Fill Order', grid: 'Grid' };
+    const labels = { clues: 'Clues', word: 'Word', stats: 'Stats', 'fill-order': 'Fill Order', grid: 'Grid', files: 'Files' };
     return `<div class="sidebar-tabs">${
         tabs.map(t =>
             `<button class="sidebar-tab${t === activeTab ? ' sidebar-tab-active' : ''}"
@@ -362,6 +368,7 @@ async function switchSidebarTab(tab) {
         closeWordEditor();
         return;
     }
+    if (tab === 'files' && _isWordEditorOpen()) closeWordEditor();
     if (tab === 'stats' && !statsLoaded()) {
         await do_puzzle_stats(); return;
     }

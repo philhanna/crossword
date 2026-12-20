@@ -9,6 +9,8 @@ Single-threaded access is assumed. No transactions are defined.
 
 from abc import ABC, abstractmethod
 from crossword import Puzzle
+from crossword.domain.attachment import Attachment
+from crossword.domain.attachment_version import AttachmentVersion
 
 
 class PersistenceError(Exception):
@@ -23,6 +25,16 @@ class PuzzleNotFoundError(PersistenceError):
 
 class PuzzleExistsError(PersistenceError):
     """The target puzzle name is already taken"""
+    pass
+
+
+class AttachmentNotFoundError(PersistenceError):
+    """The attachment (or the version asked for) does not exist"""
+    pass
+
+
+class AttachmentExistsError(PersistenceError):
+    """The puzzle already has an attachment with that name"""
     pass
 
 
@@ -226,3 +238,54 @@ class PersistencePort(ABC):
             PersistenceError: If listing fails
         """
         pass
+
+    # ======================================================================
+    # Attachment Operations
+    #
+    # 'content' is a version's zipped bytes; sha256 and size describe the
+    # unzipped contents. Methods taking only attachment_id expect the caller
+    # to have checked ownership with get_attachment.
+    # ======================================================================
+
+    @abstractmethod
+    def list_attachments(self, user_id: int, puzzle_name: str) -> list[Attachment]:
+        """A puzzle's attachments by name. Raises PuzzleNotFoundError."""
+
+    @abstractmethod
+    def get_attachment(self, user_id: int, puzzle_name: str, attachment_id: int) -> Attachment:
+        """One attachment of this puzzle. Raises AttachmentNotFoundError."""
+
+    @abstractmethod
+    def add_attachment(self, user_id: int, puzzle_name: str, name: str, path: str,
+                       content: bytes, sha256: str, size: int) -> Attachment:
+        """
+        Create an attachment together with its first version.
+
+        Raises PuzzleNotFoundError or AttachmentExistsError.
+        """
+
+    @abstractmethod
+    def update_attachment(self, user_id: int, puzzle_name: str, attachment_id: int,
+                          name: str, path: str) -> None:
+        """Change name and path. Raises AttachmentNotFoundError or AttachmentExistsError."""
+
+    @abstractmethod
+    def delete_attachment(self, user_id: int, puzzle_name: str, attachment_id: int) -> None:
+        """Delete an attachment and its versions. Raises AttachmentNotFoundError."""
+
+    @abstractmethod
+    def add_version_if_changed(self, attachment_id: int, content: bytes,
+                               sha256: str, size: int) -> bool:
+        """
+        Store a version unless it matches the latest one, as one atomic step.
+
+        Returns True if a version was stored.
+        """
+
+    @abstractmethod
+    def list_attachment_versions(self, attachment_id: int) -> list[AttachmentVersion]:
+        """Versions without their contents, newest first."""
+
+    @abstractmethod
+    def get_attachment_content(self, attachment_id: int, version_id: int) -> bytes:
+        """A version's zipped bytes. Raises AttachmentNotFoundError."""

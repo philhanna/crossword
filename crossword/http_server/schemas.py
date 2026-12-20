@@ -20,6 +20,9 @@ class CopyPuzzleBody(BaseModel):
     new_name: str | None = None
     comment: str | None = None
 
+    # Save As: the puzzle whose attachment links a new puzzle should get
+    attachments_from: str | None = None
+
 
 class RenamePuzzleBody(BaseModel):
     """POST /api/puzzles/{name}/rename"""
@@ -81,3 +84,15 @@ class ImportPuzBody(BaseModel):
     """POST /api/import/puz — the binary format arrives base64 encoded."""
     name: str | None = None
     content_b64: str | None = None
+
+
+class AttachmentPathBody(BaseModel):
+    """POST /api/puzzles/{name}/attachments and PUT .../{id}/path"""
+    path: str
+
+
+class RestoreAttachmentBody(BaseModel):
+    """POST /api/puzzles/{name}/attachments/{id}/restore"""
+    version_id: int
+    path: str | None = None
+    overwrite: bool = False

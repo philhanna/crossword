@@ -27,6 +27,8 @@ from crossword.adapters.dictionary_api_definition_adapter import DictionaryAPIDe
 from crossword.adapters.wiktionary_api_definition_adapter import WiktionaryAPIDefinition
 from crossword.adapters.flat_file_word_list_adapter import FlatFileWordListAdapter
 from crossword.adapters.sqlite_persistence_adapter import SQLitePersistenceAdapter
+from crossword.adapters.local_file_adapter import LocalFileAdapter
+from crossword.use_cases.attachment_use_cases import AttachmentUseCases
 from crossword.use_cases.autofill_use_cases import AutofillUseCases
 from crossword.use_cases.puzzle_use_cases import PuzzleUseCases
 from crossword.use_cases.word_use_cases import WordUseCases
@@ -52,13 +54,15 @@ class AppContainer:
     """
 
     def __init__(self, puzzle_uc, word_uc, export_uc=None, import_uc=None,
-                 definition_uc=None, config=None, compare_uc=None):
+                 definition_uc=None, config=None, compare_uc=None,
+                 attachment_uc=None):
         self.puzzle_uc = puzzle_uc
         self.word_uc = word_uc
         self.export_uc = export_uc
         self.import_uc = import_uc
         self.definition_uc = definition_uc
         self.compare_uc = compare_uc
+        self.attachment_uc = attachment_uc
         self.config = config or {}
 
 
@@ -152,6 +156,7 @@ def make_app(config=None):
     import_uc = ImportUseCases(persistence, acrosslite_import_adapter, xd_import_adapter, puz_import_adapter, ipuz_import_adapter, ccxml_import_adapter)
 
     compare_uc = CompareUseCases(persistence, import_uc)
+    attachment_uc = AttachmentUseCases(persistence, LocalFileAdapter())
 
     if not config.get("host"):
         raise ValueError("config['host'] is required")
@@ -172,7 +177,8 @@ def make_app(config=None):
     # ========================================================================
 
     return AppContainer(puzzle_uc, word_uc, export_uc, import_uc,
-                        definition_uc=definition_uc, config=config, compare_uc=compare_uc)
+                        definition_uc=definition_uc, config=config, compare_uc=compare_uc,
+                        attachment_uc=attachment_uc)
 
 
 def _min_word_score(config):

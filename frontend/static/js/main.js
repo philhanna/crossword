@@ -11,6 +11,7 @@ import { showView } from './ui/view.js';
 import './dashboard/dashboard.js';
 import './dashboard/history-popup.js';
 import './dashboard/state-dialog.js';
+import './editor/attachments-panel.js';
 import './editor/clues-panel.js';
 import './editor/editor.js';
 import './editor/fill-order-panel.js';

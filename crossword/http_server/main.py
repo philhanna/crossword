@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
 from crossword.http_server import (
+    attachment_routes,
     export_routes,
     import_routes,
     puzzle_routes,
@@ -126,6 +127,7 @@ def register_routes(app: FastAPI) -> None:
     """
     app.include_router(static_routes.router)
     app.include_router(puzzle_routes.router)
+    app.include_router(attachment_routes.router)
     app.include_router(word_routes.router)
     app.include_router(export_routes.router)
     app.include_router(import_routes.router)

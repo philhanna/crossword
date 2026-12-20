@@ -59,6 +59,22 @@ and dashboard/preview/stats queries.
 | `get_dashboard()` | `dict` | Summary metadata (state, size, word count, fill %, top word lengths, ...) for every real puzzle owned by the user. |
 | `get_puzzle_preview(name)` | `dict` | Scaled-down SVG thumbnail and summary heading, used by the chooser dialogs. |
 
+## AttachmentUseCases
+
+Files linked to a puzzle, with every changed version kept — see
+[puzzle_attachments_design.md](puzzle_attachments_design.md).
+
+| Method | What it does |
+|---|---|
+| `attach` | Link a file and store its first version |
+| `list_attachments` | Each attachment with its status |
+| `sync` | Store a new version of each changed file |
+| `relink` | Point an attachment at another path |
+| `remove` | Delete an attachment and its versions |
+| `list_versions` | Newest first |
+| `restore` | Write a version to disk, asking before overwriting |
+| `copy_links` | Give a new puzzle the same links (Save As) |
+
 ## WordUseCases
 
 Word-list lookups, pattern-based suggestions, and crossing-letter constraint

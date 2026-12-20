@@ -11,7 +11,10 @@ from datetime import datetime
 from crossword import Puzzle
 from crossword.ports.persistence_port import (
     PersistencePort, PersistenceError, PuzzleNotFoundError, PuzzleExistsError,
+    AttachmentNotFoundError, AttachmentExistsError,
 )
+from crossword.domain.attachment import Attachment
+from crossword.domain.attachment_version import AttachmentVersion
 
 # The latest puzzle_state_history row per puzzle_id, used wherever "current
 # state" needs to be derived rather than read from a column.
@@ -162,6 +165,33 @@ class SQLitePersistenceAdapter(PersistencePort):
             cursor.execute("""
                 CREATE INDEX IF NOT EXISTS idx_puzzle_state_history_puzzle
                 ON puzzle_state_history(puzzle_id, id DESC)
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS puzzle_attachments (
+                    id          INTEGER PRIMARY KEY,
+                    puzzle_id   INTEGER NOT NULL REFERENCES puzzles(id) ON DELETE CASCADE,
+                    name        TEXT NOT NULL,
+                    path        TEXT NOT NULL,
+                    UNIQUE (puzzle_id, name)
+                )
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS puzzle_attachment_versions (
+                    id              INTEGER PRIMARY KEY,
+                    attachment_id   INTEGER NOT NULL
+                                        REFERENCES puzzle_attachments(id) ON DELETE CASCADE,
+                    content         BLOB NOT NULL,
+                    sha256          TEXT NOT NULL,
+                    size            INTEGER NOT NULL,
+                    stored_at       TEXT NOT NULL
+                )
+            """)
+
+            cursor.execute("""
+                CREATE INDEX IF NOT EXISTS idx_attachment_versions
+                ON puzzle_attachment_versions(attachment_id, id DESC)
             """)
 
             self.conn.commit()
@@ -467,6 +497,147 @@ class SQLitePersistenceAdapter(PersistencePort):
             ]
         except sqlite3.Error as e:
             raise PersistenceError(f"Failed to list puzzle summaries: {e}")
+
+    # ======================================================================
+    # Attachment Operations
+    # ======================================================================
+
+    @_synchronized
+    def list_attachments(self, user_id: int, puzzle_name: str) -> list[Attachment]:
+        try:
+            puzzle_id = self._puzzle_id(user_id, puzzle_name)
+            rows = self.conn.execute(
+                "SELECT id, name, path FROM puzzle_attachments"
+                " WHERE puzzle_id = ? ORDER BY name",
+                (puzzle_id,),
+            ).fetchall()
+            return [Attachment(row["id"], row["name"], row["path"]) for row in rows]
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to list attachments: {e}")
+
+    @_synchronized
+    def get_attachment(self, user_id: int, puzzle_name: str, attachment_id: int) -> Attachment:
+        try:
+            row = self.conn.execute(
+                """SELECT a.id, a.name, a.path
+                   FROM puzzles p
+                   JOIN puzzle_attachments a ON a.puzzle_id = p.id
+                   WHERE p.userid = ? AND p.puzzlename = ? AND a.id = ?""",
+                (user_id, puzzle_name, attachment_id),
+            ).fetchone()
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to get attachment: {e}")
+        if row is None:
+            raise AttachmentNotFoundError(f"Attachment not found in puzzle '{puzzle_name}'")
+        return Attachment(row["id"], row["name"], row["path"])
+
+    @_synchronized
+    def add_attachment(self, user_id: int, puzzle_name: str, name: str, path: str,
+                       content: bytes, sha256: str, size: int) -> Attachment:
+        try:
+            puzzle_id = self._puzzle_id(user_id, puzzle_name)
+
+            # One transaction: an attachment never exists without a version
+            with self.conn:
+                attachment_id = self.conn.execute(
+                    "INSERT INTO puzzle_attachments (puzzle_id, name, path) VALUES (?, ?, ?)",
+                    (puzzle_id, name, path),
+                ).lastrowid
+                self._insert_version(attachment_id, content, sha256, size)
+            return Attachment(attachment_id, name, path)
+        except sqlite3.IntegrityError:
+            raise AttachmentExistsError(f"This puzzle already has an attachment named '{name}'")
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to add attachment: {e}")
+
+    @_synchronized
+    def update_attachment(self, user_id: int, puzzle_name: str, attachment_id: int,
+                          name: str, path: str) -> None:
+        self.get_attachment(user_id, puzzle_name, attachment_id)
+        try:
+            with self.conn:
+                self.conn.execute(
+                    "UPDATE puzzle_attachments SET name = ?, path = ? WHERE id = ?",
+                    (name, path, attachment_id),
+                )
+        except sqlite3.IntegrityError:
+            raise AttachmentExistsError(f"This puzzle already has an attachment named '{name}'")
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to update attachment: {e}")
+
+    @_synchronized
+    def delete_attachment(self, user_id: int, puzzle_name: str, attachment_id: int) -> None:
+        self.get_attachment(user_id, puzzle_name, attachment_id)
+        try:
+            with self.conn:
+                self.conn.execute(
+                    "DELETE FROM puzzle_attachments WHERE id = ?", (attachment_id,))
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to delete attachment: {e}")
+
+    @_synchronized
+    def add_version_if_changed(self, attachment_id: int, content: bytes,
+                               sha256: str, size: int) -> bool:
+        try:
+            row = self.conn.execute(
+                "SELECT sha256 FROM puzzle_attachment_versions"
+                " WHERE attachment_id = ? ORDER BY id DESC LIMIT 1",
+                (attachment_id,),
+            ).fetchone()
+            if row is not None and row["sha256"] == sha256:
+                return False
+            with self.conn:
+                self._insert_version(attachment_id, content, sha256, size)
+            return True
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to store attachment version: {e}")
+
+    @_synchronized
+    def list_attachment_versions(self, attachment_id: int) -> list[AttachmentVersion]:
+        try:
+            rows = self.conn.execute(
+                "SELECT id, sha256, size, stored_at FROM puzzle_attachment_versions"
+                " WHERE attachment_id = ? ORDER BY id DESC",
+                (attachment_id,),
+            ).fetchall()
+            return [
+                AttachmentVersion(row["id"], row["sha256"], row["size"], row["stored_at"])
+                for row in rows
+            ]
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to list attachment versions: {e}")
+
+    @_synchronized
+    def get_attachment_content(self, attachment_id: int, version_id: int) -> bytes:
+        try:
+            row = self.conn.execute(
+                "SELECT content FROM puzzle_attachment_versions"
+                " WHERE attachment_id = ? AND id = ?",
+                (attachment_id, version_id),
+            ).fetchone()
+        except sqlite3.Error as e:
+            raise PersistenceError(f"Failed to read attachment version: {e}")
+        if row is None:
+            raise AttachmentNotFoundError(f"Version {version_id} not found")
+        return row["content"]
+
+    def _puzzle_id(self, user_id: int, name: str) -> int:
+        row = self.conn.execute(
+            "SELECT id FROM puzzles WHERE userid = ? AND puzzlename = ?",
+            (user_id, name),
+        ).fetchone()
+        if row is None:
+            raise PuzzleNotFoundError(f"Puzzle '{name}' not found for user {user_id}")
+        return row["id"]
+
+    def _insert_version(self, attachment_id: int, content: bytes,
+                        sha256: str, size: int) -> None:
+        self.conn.execute(
+            """INSERT INTO puzzle_attachment_versions
+                    (attachment_id, content, sha256, size, stored_at)
+               VALUES (?, ?, ?, ?, ?)""",
+            (attachment_id, content, sha256, size, datetime.now().isoformat()),
+        )
 
     @_synchronized
     def close(self) -> None:

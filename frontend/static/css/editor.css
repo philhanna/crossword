@@ -823,3 +823,58 @@ kbd {
     top: var(--app-bar-h);
   }
 }
+
+/* =========================================================
+   Files tab
+   ========================================================= */
+
+.files-toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+
+.files-item {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-border);
+  font-size: 0.875rem;
+}
+
+.files-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  overflow-wrap: anywhere;
+}
+
+.files-status {
+  white-space: nowrap;
+  color: var(--c-text-muted);
+}
+
+.files-status-changed,
+.files-status-missing {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+.files-path {
+  color: var(--c-text-muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  margin-bottom: var(--sp-2);
+}
+
+.files-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.files-versions {
+  list-style: none;
+  padding: 0;
+}
+

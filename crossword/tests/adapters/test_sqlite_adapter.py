@@ -566,7 +566,7 @@ class TestSQLitePersistenceAdapter:
     # Integration with Production Database
     # ======================================================================
 
-    def test_load_puzzle_from_samples_db(self):
+    def test_load_puzzle_from_samples_db(self, tmp_path):
         """
         Integration test: Load a puzzle from the production crossword.db.
         This validates the schema hasn't drifted.
@@ -575,7 +575,10 @@ class TestSQLitePersistenceAdapter:
         if not db_path.exists():
             pytest.skip(f"crossword.db not found at {db_path}")
 
-        adapter = SQLitePersistenceAdapter(str(db_path))
+        # Opening a database adds any new tables, so work on a copy
+        db_copy = tmp_path / "crossword.db"
+        db_copy.write_bytes(db_path.read_bytes())
+        adapter = SQLitePersistenceAdapter(str(db_copy))
 
         puzzles = adapter.list_puzzles(user_id=1)
         if not puzzles:

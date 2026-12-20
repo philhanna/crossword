@@ -10,12 +10,14 @@ Adapters implement these ports to provide concrete implementations (e.g., SQLite
 
 from .persistence_port import (
     PersistencePort, PersistenceError, PuzzleNotFoundError, PuzzleExistsError,
+    AttachmentNotFoundError, AttachmentExistsError,
 )
 from .word_list_port import WordListPort
 from .export_port import ExportPort, ExportError
 from .definition_port import DefinitionProviderPort, DefinitionNotFound
 from .import_port import ImportPort, PuzzleImportError
 from .grid_generator_port import GridGeneratorPort
+from .file_port import FilePort, FileUnavailableError, PathNotAllowedError
 
 __all__ = [
     "PersistencePort",
@@ -30,4 +32,9 @@ __all__ = [
     "ImportPort",
     "PuzzleImportError",
     "GridGeneratorPort",
+    "AttachmentNotFoundError",
+    "AttachmentExistsError",
+    "FilePort",
+    "FileUnavailableError",
+    "PathNotAllowedError",
 ]
