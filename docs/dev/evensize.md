@@ -27,49 +27,49 @@ Odd sizes and symmetry are enforced in a few separate places, not one:
 
 **Symmetry is built into the Grid itself.**
 - `Grid.add_black_cell()` and `Grid.remove_black_cell()`
-  ([grid.py:50](../crossword/domain/grid.py#L50),
-  [grid.py:64](../crossword/domain/grid.py#L64)) always change the
+  ([grid.py:50](../../crossword/domain/grid.py#L50),
+  [grid.py:64](../../crossword/domain/grid.py#L64)) always change the
   mirror cell too, and `Grid.undoredo()`
-  ([grid.py:195](../crossword/domain/grid.py#L195)) does the same.
+  ([grid.py:195](../../crossword/domain/grid.py#L195)) does the same.
 - **The most important one:** `Grid.from_json()`
-  ([grid.py:228](../crossword/domain/grid.py#L228)) and
+  ([grid.py:228](../../crossword/domain/grid.py#L228)) and
   `Puzzle.from_json()`
-  ([puzzle.py:438](../crossword/domain/puzzle.py#L438)) rebuild the
+  ([puzzle.py:659](../../crossword/domain/puzzle.py#L659)) rebuild the
   grid by calling `add_black_cell()`, so they add the mirror cells back.
   Even if an asymmetric grid could be created, it would turn symmetric the
   first time it was saved and reloaded. Every grid edit makes that round
   trip (`Puzzle.toggle_black_cell()` copies the grid through JSON,
-  [puzzle.py:252](../crossword/domain/puzzle.py#L252)), and so does the
-  xd grid generator ([xd_grid_generator_adapter.py](../crossword/adapters/xd_grid_generator_adapter.py)).
-- `Grid.validate()` ([grid.py:252](../crossword/domain/grid.py#L252))
+  [puzzle.py:450](../../crossword/domain/puzzle.py#L450)), and so does the
+  xd grid generator ([xd_grid_generator_adapter.py](../../crossword/adapters/xd_grid_generator_adapter.py)).
+- `Grid.validate()` ([grid.py:252](../../crossword/domain/grid.py#L252))
   never checks symmetry. Its comment says symmetry is "taken care of" by
   the mirroring above.
 
 **Three importers reject asymmetric grids.**
 - `_validate_symmetry()` in the ipuz, xd and Crossword Compiler XML
-  importers ([ipuz_import_adapter.py:43](../crossword/adapters/ipuz_import_adapter.py#L43),
-  [xd_import_adapter.py:40](../crossword/adapters/xd_import_adapter.py#L40),
-  [ccxml_import_adapter.py:44](../crossword/adapters/ccxml_import_adapter.py#L44)).
+  importers ([ipuz_import_adapter.py:43](../../crossword/adapters/ipuz_import_adapter.py#L43),
+  [xd_import_adapter.py:40](../../crossword/adapters/xd_import_adapter.py#L40),
+  [ccxml_import_adapter.py:44](../../crossword/adapters/ccxml_import_adapter.py#L44)).
 
 **Odd sizes are enforced by the UI and the grid generator, not the backend.**
 - `PuzzleUseCases.create_puzzle()`
-  ([puzzle_use_cases.py:86](../crossword/usecases/puzzle_use_cases.py#L86))
+  ([puzzle_use_cases.py:86](../../crossword/usecases/puzzle_use_cases.py#L86))
   accepts any size of 1 or more already. Even sizes work in the domain
   model as they are: with an even size, no cell is its own mirror.
 - The New puzzle dialog refuses even numbers
-  ([lifecycle.js:92](../frontend/static/js/puzzle-file/lifecycle.js#L92)),
+  ([lifecycle.js:94](../../frontend/static/js/puzzle-file/lifecycle.js#L94)),
   and its label says "an odd positive integer"
-  ([lifecycle.js:67](../frontend/static/js/puzzle-file/lifecycle.js#L67)).
+  ([lifecycle.js:69](../../frontend/static/js/puzzle-file/lifecycle.js#L69)).
 - `GridGenerator` raises an error for even `n`
-  ([grid_generator.py:80](../crossword/domain/grid_generator.py#L80)).
+  ([grid_generator.py:80](../../crossword/domain/grid_generator.py#L80)).
   It fills rows in mirror pairs from the outside in and finishes with a
   palindromic centre row, so it assumes both an odd size and symmetry.
   Its final check tests symmetry too
-  ([grid_generator.py:613](../crossword/domain/grid_generator.py#L613)).
+  ([grid_generator.py:613](../../crossword/domain/grid_generator.py#L613)).
 - The Generate button and the "Auto-generate" line in grid info are only
   enabled for odd sizes of 9 or more
-  ([editor.js:179](../frontend/static/js/editor/editor.js#L179),
-  [grid-mode.js:30](../frontend/static/js/editor/grid-mode.js#L30)).
+  ([editor.js:209](../../frontend/static/js/editor/editor.js#L209),
+  [grid-mode.js:30](../../frontend/static/js/editor/grid-mode.js#L30)).
 - The theme-spec field must be a palindrome. The middle number of an
   odd-length spec goes in the centre row, and an even-sized grid has no
   centre row.
@@ -134,7 +134,7 @@ show the current setting.
 ### Creating a puzzle
 
 - `CreatePuzzle` schema
-  ([schemas.py](../crossword/http_server/schemas.py)) gains an
+  ([schemas.py](../../crossword/http_server/schemas.py)) gains an
   optional `symmetric: bool = True`, passed through `create_puzzle()` to
   `Grid(size, symmetric=...)`.
 - New puzzle dialog: remove the odd-number check and change the label to

@@ -21,36 +21,36 @@ later.
 
 There are two separate SVG renderers, one in Python and one in the browser.
 
-**Python: `ToSVG` in [to_svg.py](../crossword/domain/to_svg.py).**
-`ToSVG.generate_cells()` ([to_svg.py:102](../crossword/domain/to_svg.py#L102))
+**Python: `ToSVG` in [to_svg.py](../../crossword/domain/to_svg.py).**
+`ToSVG.generate_cells()` ([to_svg.py:104](../../crossword/domain/to_svg.py#L104))
 draws a black rectangle for black squares and calls `generate_cell()` for
 white ones. Word numbers are drawn afterwards by `generate_word_numbers()`.
 There are two subclasses:
 
 - `GridToSVG` draws an empty grid. It is used by the **Solver PDF**
-  ([solver_pdf_export_adapter.py:17](../crossword/adapters/solver_pdf_export_adapter.py#L17)).
+  ([solver_pdf_export_adapter.py:17](../../crossword/adapters/solver_pdf_export_adapter.py#L17)).
   Note that it is handed `puzzle.grid`, not the puzzle, so it can't see
   anything that is stored on the puzzle.
 - `PuzzleToSVG` also draws the letters. It is used by the **Solution PDF**
-  ([solved_pdf_export_adapter.py:17](../crossword/adapters/solved_pdf_export_adapter.py#L17)),
+  ([solved_pdf_export_adapter.py:17](../../crossword/adapters/solved_pdf_export_adapter.py#L17)),
   the **New York Times** PDF
-  ([nytimes_export_adapter.py:74](../crossword/adapters/nytimes_export_adapter.py#L74)),
+  ([nytimes_export_adapter.py:74](../../crossword/adapters/nytimes_export_adapter.py#L74)),
   and the dashboard thumbnail
   (`PuzzleUseCases.get_puzzle_preview()`,
-  [puzzle_use_cases.py:793](../crossword/usecases/puzzle_use_cases.py#L793)).
+  [puzzle_use_cases.py:793](../../crossword/usecases/puzzle_use_cases.py#L793)).
 
-**Browser: `buildPuzzleSvg()` in [grid-svg.js](../frontend/static/js/svg/grid-svg.js#L7).**
+**Browser: `buildPuzzleSvg()` in [grid-svg.js](../../frontend/static/js/svg/grid-svg.js#L7).**
 It builds the editor grid from the API response, in both Puzzle mode and
 Grid mode. (There is also a `buildGridSvg()` in the same file, but nothing
 calls it.) The data it reads comes from `puzzle_response()`
-([puzzle_response.py:7](../crossword/http_server/puzzle_response.py#L7)),
+([puzzle_response.py:7](../../crossword/http_server/puzzle_response.py#L7)),
 which sends `puzzle.cells` as a map from square index to
 `{number?, letter?}`.
 
 **Where puzzle-mode data lives.** Letters are stored on the `Puzzle`
 (`Puzzle.cells`), not on the `Grid`. The grid only knows which squares are
 black. A puzzle is saved as the JSON from `Puzzle.to_json()`
-([puzzle.py:392](../crossword/domain/puzzle.py#L392)).
+([puzzle.py:612](../../crossword/domain/puzzle.py#L612)).
 
 ## The design
 
@@ -70,7 +70,7 @@ to explain:
 - They stay at their `(r, c)` when the grid changes in Grid mode.
 - A circle on a square that turns black is removed, just as the letter
   there is replaced by `*`. This happens in `Puzzle._apply_new_grid()`
-  ([puzzle.py:510](../crossword/domain/puzzle.py#L510)): after it works out
+  ([puzzle.py:732](../../crossword/domain/puzzle.py#L732)): after it works out
   `new_black_cells`, it also does
   `self.circled_cells -= new_black_cells`.
 - Grid undo/redo doesn't bring a removed circle back, in the same way it
@@ -132,7 +132,7 @@ circles don't affect the fill order. Before changing anything it raises
 can only be changed in Puzzle mode". This means the "not in Grid mode"
 rule is enforced by the backend as well as the UI.
 
-`_replay()` ([puzzle_use_cases.py:663](../crossword/usecases/puzzle_use_cases.py#L663))
+`_replay()` ([puzzle_use_cases.py:663](../../crossword/usecases/puzzle_use_cases.py#L663))
 needs no change: it compares word texts before and after, and a circle
 changes no text, so no clues are cleared.
 
@@ -145,9 +145,9 @@ PUT /api/puzzles/{name}/cells/{r}/{c}/circle
 This sits next to the existing `PUT /api/puzzles/{name}/cells/{r}/{c}`
 (set letter). It has no body, toggles the circle, and returns the usual
 `puzzle_response()`. A `ValueError` becomes the normal `{"error": ...}`
-response. Regenerate [docs/dev/endpoints.md](dev/endpoints.md) afterwards
+response. Regenerate [docs/dev/endpoints.md](endpoints.md) afterwards
 (it is generated, not hand-edited), and add the method to
-[docs/usecases/usecases.md](usecases/usecases.md).
+[docs/usecases/usecases.md](../usecases/usecases.md).
 
 `puzzle_response()` marks circled squares inside the existing cell map:
 
@@ -200,7 +200,7 @@ which is how newspaper puzzles usually draw it.
 - **Solution PDF** and **New York Times**: no change. They already use
   `PuzzleToSVG(puzzle)`, which now draws the circles.
 - **Solver PDF**: change the one line at
-  [solver_pdf_export_adapter.py:17](../crossword/adapters/solver_pdf_export_adapter.py#L17) to
+  [solver_pdf_export_adapter.py:17](../../crossword/adapters/solver_pdf_export_adapter.py#L17) to
   ```python
   GridToSVG(puzzle.grid, circled_cells=puzzle.circled_cells)
   ```
@@ -212,7 +212,7 @@ which is how newspaper puzzles usually draw it.
 
 ### Drawing circles in the browser (`buildPuzzleSvg`)
 
-In [grid-svg.js](../frontend/static/js/svg/grid-svg.js), after pushing a white square's
+In [grid-svg.js](../../frontend/static/js/svg/grid-svg.js), after pushing a white square's
 `<rect>` and before its number and letter, add:
 
 ```js
@@ -236,7 +236,7 @@ Notes:
 - `buildPuzzleSvg()` is also used in Grid mode, so circles show there too,
   read-only. That lets the user see what a grid change would affect.
 - The word editor dialog calls the same function
-  ([editor.js:127](../frontend/static/js/editor/editor.js#L127)), so
+  ([editor.js:150](../../frontend/static/js/editor/editor.js#L150)), so
   circles show there as well.
 
 ### Toggling circles in Puzzle mode
@@ -247,14 +247,14 @@ into the cursor square. So circling needs its own gesture. Offer two:
 
 1. **A "Circle" button in the Puzzle-mode action bar**, in the group with
    Edit word / Fill order / Stats (`renderActionBar()`,
-   [editor.js:165](../frontend/static/js/editor/editor.js#L165)),
+   [editor.js:195](../../frontend/static/js/editor/editor.js#L195)),
    using the `radio_button_unchecked` icon. It toggles the circle on the
    **cursor square** of the selected word. It is disabled when no word is
    selected or the word editor dialog is open, in the same way
    `_updatePuzzleToolbar()` handles Edit word. It isn't rendered in Grid
    mode at all. *(Since removed: Shift+click turned out to be enough.)*
 2. **Shift+click** on any white square. In `handlePuzzleClick()`
-   ([grid-clicks.js:22](../frontend/static/js/editor/grid-clicks.js#L22)), check
+   ([grid-clicks.js:23](../../frontend/static/js/editor/grid-clicks.js#L23)), check
    `event.shiftKey` first, before the single/double-click timer logic. If
    it is set, toggle the circle at the clicked square and return without
    changing the selection. Add `<kbd>Shift</kbd>+<kbd>Click</kbd> circle`

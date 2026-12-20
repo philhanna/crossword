@@ -3,7 +3,7 @@
 ## Status
 
 Carried out on 2026-10-13, one commit per phase (Phase 4 and Phase 7 in
-several). The result is described in [dev/frontend.md](dev/frontend.md).
+several). The result is described in [dev/frontend.md](frontend.md).
 "Where things stand today" below describes the code *before* the work.
 
 Where the result differs from the plan:
