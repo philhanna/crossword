@@ -84,7 +84,7 @@ Create the grid and fill the puzzle in one editor, switching modes as needed.
 - Existing puzzles reopen in the last mode used for that puzzle.
 - Clicking a cell in Grid mode toggles it black/white. The grid is kept symmetric automatically.
 - Click a cell or clue to select a word.
-- The word editor panel offers **Suggest** (word suggestions), **Constraints** (pattern matching), and **Show definitions**.
+- The word editor panel offers **Suggest** (word suggestions), **Constraints** (pattern matching), and **Definitions**.
 - Definitions include a Wikipedia summary when there is a matching article; set `wikipedia_summary` to `off` to hide it.
 - The statistics panel is shared across both modes.
 - The top app bar shows the current puzzle and updates immediately after **Save as**.
@@ -129,8 +129,8 @@ The backend follows a **Hexagonal (Ports & Adapters)** design:
 | Layer | Modules |
 |-------|---------|
 | Domain | `grid`, `puzzle`, `word` — pure Python, no framework deps |
-| Ports | `persistence`, `word_list`, `export`, `import`, `definition`, `grid_generator`, `file` |
-| Adapters | `sqlite_persistence`, `flat_file_word_list`, `local_file`, `random_grid_generator`, `xd_grid_generator`, `settings`, one export adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd, NYTimes PDF, solver PDF, solved PDF; the last two share `clue_sheet_pdf`), one import adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd), and two definition providers (Dictionary API, Wiktionary) |
+| Ports | `persistence`, `word_list`, `export`, `import`, `definition`, `summary_provider`, `grid_generator`, `file` |
+| Adapters | `sqlite_persistence`, `flat_file_word_list`, `local_file`, `random_grid_generator`, `xd_grid_generator`, `settings`, one export adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd, NYTimes PDF, solver PDF, solved PDF; the last two share `clue_sheet_pdf`), one import adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd), two definition providers (Dictionary API, Wiktionary), and `wikipedia_api_summary` |
 | Use Cases | `PuzzleUseCases`, `WordUseCases`, `ExportUseCases`, `ImportUseCases`, `CompareUseCases`, `DefinitionUseCases`, `AutofillUseCases`, `AttachmentUseCases` |
 | HTTP Server | FastAPI app served by uvicorn, wired in `crossword/wiring/` |
 | Frontend | Single `index.html` + six stylesheets in `static/css/` + plain-JavaScript ES modules in `static/js/` (`core/`, `ui/`, `dashboard/`, `editor/`, `puzzle-file/`, `settings/`, `svg/`), started by `main.js`; no build step |

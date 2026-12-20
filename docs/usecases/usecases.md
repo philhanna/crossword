@@ -14,7 +14,7 @@ HTTP routes that call into these use cases.
 | [ExportUseCases](export/README.md) | `export_use_cases.py` | `PersistencePort` + one export adapter per format |
 | [ImportUseCases](import/README.md) | `import_use_cases.py` | `PersistencePort` + one import adapter per format |
 | [CompareUseCases](compare/README.md) | `compare_use_cases.py` | `PersistencePort`, `ImportUseCases` |
-| [DefinitionUseCases](definition/README.md) | `definition_use_cases.py` | `DefinitionProviderPort` |
+| [DefinitionUseCases](definition/README.md) | `definition_use_cases.py` | `DefinitionProviderPort`, optionally `SummaryProviderPort` |
 | [AutofillUseCases](autofill/README.md) | `autofill_use_cases.py` | `WordListPort` |
 | [AttachmentUseCases](attachment/README.md) | `attachment_use_cases.py` | `PersistencePort`, `FilePort` |
 
