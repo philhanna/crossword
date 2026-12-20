@@ -40,14 +40,6 @@ def test_permute_is_disabled_without_a_swappable_pair(app_page, api):
     expect(permute_button(page)).to_be_disabled()
 
 
-def test_permute_button_is_left_of_clear(app_page, api):
-    page = app_page
-    open_filled(page, api)
-    expect(permute_button(page)).to_be_enabled()
-    permute_x = permute_button(page).bounding_box()["x"]
-    assert permute_x < page.locator("#puzzle-clear-btn").bounding_box()["x"]
-
-
 def test_button_reads_cancel_while_on_and_cancel_turns_it_off(app_page, api):
     page = app_page
     open_filled(page, api)

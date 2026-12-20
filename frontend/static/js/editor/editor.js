@@ -274,9 +274,6 @@ export function renderActionBar() {
   <button id="puzzle-permute-btn" class="ab-btn${permuteOn ? ' ab-mode-active' : ''}${permuteDisabled}" data-action="puzzle-permute"${permuteDisabledAttr}${permuteTitle}>
     <i class="material-icons">${permuteOn ? 'close' : 'swap_horiz'}</i><span>${permuteOn ? 'Cancel' : 'Permute'}</span>
   </button>${autofillHtml}
-  <button id="puzzle-clear-btn" class="ab-btn" data-action="puzzle-clear">
-    <i class="material-icons">clear_all</i><span>Clear</span>
-  </button>
 </div>`;
 
     ab.innerHTML = `

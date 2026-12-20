@@ -1,4 +1,6 @@
-"""Puzzle menu: Save, Save as, Rename, Close, Delete, Open, Edit title."""
+"""Puzzle menu: Save, Save as, Rename, Close, Delete, Open, Edit title, Clear."""
+
+import re
 
 from playwright.sync_api import expect
 
@@ -194,6 +196,25 @@ def test_edit_title(app_page, api):
     page.locator(".puzzle-title-display").click()
     expect(page.locator("#ib-input")).to_have_value("My Title")
     page.locator("#ib-cancel").click()
+
+
+def test_clear_from_menu(app_page, api):
+    page = app_page
+    api.create_puzzle("five")
+    page.reload()
+    item = page.locator("#menu-puzzle-clear")
+    expect(item).to_have_class(re.compile("is-disabled"))
+    open_from_dashboard(page, "five")
+    expect(item).not_to_have_class(re.compile("is-disabled"))
+
+    menu(page, "Puzzle", "#menu-puzzle-clear")
+    expect(page.locator("#mb-title")).to_have_text("Clear puzzle")
+    confirm_message_box(page)
+    expect(page.locator("#mb")).to_be_hidden()
+
+    menu(page, "Puzzle", "#menu-puzzle-grid-mode")
+    confirm_message_box(page)
+    expect(item).to_have_class(re.compile("is-disabled"))
 
 
 def test_dashboard_menu_returns_from_editor(app_page, api):

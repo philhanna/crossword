@@ -15,6 +15,7 @@ const MENU_RULES = [
     { id: 'menu-puzzle-close',       enabledWhen: (s) => s.inEditor && !s.wordEditorOpen },
     { id: 'menu-puzzle-delete',      enabledWhen: (s) => !s.wordEditorOpen },
     { id: 'menu-puzzle-title',       enabledWhen: (s) => s.mode === 'puzzle' },
+    { id: 'menu-puzzle-clear',       enabledWhen: (s) => s.mode === 'puzzle' && !s.wordEditorOpen },
     { id: 'menu-puzzle-grid-mode',   enabledWhen: (s) => s.mode === 'puzzle' },
     { id: 'menu-puzzle-puzzle-mode', enabledWhen: (s) => s.mode === 'grid' },
 

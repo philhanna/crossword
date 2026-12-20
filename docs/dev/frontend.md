@@ -147,7 +147,7 @@ double click the Down word. See `editor/grid-clicks.js`.
 
 ### Permute (swapping two locked words)
 
-The **Permute** button, left of Clear, turns on a mode in which a
+The **Permute** button, in the right-hand group of the action bar, turns on a mode in which a
 locked word can be dragged onto another locked word of the same direction and
 length. While the mode is on the button reads **Cancel**. Until then
 `editor/word-drag.js` attaches nothing to the grid; `renderPuzzleEditorLhs()`
