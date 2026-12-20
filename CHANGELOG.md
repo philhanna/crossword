@@ -6,6 +6,18 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.9.2] - 2026-12-20
+
+### Changed
+
+- Clear has moved from the Puzzle-mode toolbar to the Puzzle menu
+- The Delete button has been removed from the Puzzle-mode toolbar. Delete
+  remains on the Puzzle menu
+
+### Fixed
+
+- Links broken by moving the design documents under `docs/dev/`
+
 ## [6.9.1] - 2026-12-19
 
 ### Changed
@@ -545,6 +557,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.9.2]: https://github.com/philhanna/crossword/compare/6.9.1...6.9.2
 [6.9.1]: https://github.com/philhanna/crossword/compare/6.9.0...6.9.1
 [6.9.0]: https://github.com/philhanna/crossword/compare/6.8.0...6.9.0
 [6.8.0]: https://github.com/philhanna/crossword/compare/6.7.2...6.8.0
