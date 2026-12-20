@@ -138,13 +138,13 @@ def test_delete_from_menu(app_page, api):
     assert api.puzzle_names() == ["five"]
 
 
-def test_delete_open_puzzle_from_action_bar(app_page, api):
+def test_delete_open_puzzle_from_menu(app_page, api):
     page = app_page
     api.create_puzzle("five")
     page.reload()
     open_from_dashboard(page, "five")
 
-    page.locator("#puzzle-delete-btn").click()
+    menu(page, "Puzzle", "#menu-puzzle-delete")
     confirm_message_box(page)
     expect_dashboard(page)
     expect_message(page, "Puzzle five deleted.")
@@ -212,7 +212,7 @@ def test_cancel_in_message_box_keeps_puzzle(app_page, api):
     page.reload()
     open_from_dashboard(page, "five")
 
-    page.locator("#puzzle-delete-btn").click()
+    menu(page, "Puzzle", "#menu-puzzle-delete")
     expect(page.locator("#mb")).to_be_visible()
     page.locator("#mb .btn-secondary").click()
     expect(page.locator("#mb")).to_be_hidden()

@@ -124,12 +124,12 @@ does not watch for drags all the time. It only does so after the user asks
 for it with a button.
 
 **Where it is.** In the Puzzle-mode toolbar, in the group on the right, as the
-first button, so it sits just to the left of **Clear** and **Delete**. It has
+first button, so it sits just to the left of **Clear**. It has
 the label "Permute" and the standard swap-arrows icon (`swap_horiz`). While
 Permute mode is on, the same button reads **Cancel** instead (see below). It
 is not shown in Grid mode. The change is in the toolbar markup in
 [editor.js](../../frontend/static/js/editor/editor.js) (the block that holds
-`puzzle-clear-btn` and `puzzle-delete-btn`), with a new `data-action`
+`puzzle-clear-btn`), with a new `data-action`
 (`puzzle-permute`) registered alongside the others.
 
 **When it can be clicked.** The button is greyed out, with a tooltip saying

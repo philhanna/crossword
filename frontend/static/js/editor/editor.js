@@ -277,9 +277,6 @@ export function renderActionBar() {
   <button id="puzzle-clear-btn" class="ab-btn" data-action="puzzle-clear">
     <i class="material-icons">clear_all</i><span>Clear</span>
   </button>
-  <button id="puzzle-delete-btn" class="ab-btn" data-action="puzzle-delete-current">
-    <i class="material-icons">delete</i><span>Delete</span>
-  </button>
 </div>`;
 
     ab.innerHTML = `
@@ -401,7 +398,6 @@ export function _updatePuzzleToolbar() {
     const mode = _currentEditorMode();
     const eb = document.getElementById('puzzle-editword-btn');
     const cb = document.getElementById('puzzle-close-btn');
-    const db = document.getElementById('puzzle-delete-btn');
     const pb = document.getElementById('puzzle-permute-btn');
     if (pb && !isPermuteOn()) {
         const blocked = _isWordEditorOpen() || !canPermute();
@@ -410,10 +406,6 @@ export function _updatePuzzleToolbar() {
     }
     if (eb) {
         eb.classList.toggle('is-disabled', mode !== 'puzzle' || !getSelectedWord() || _isWordEditorOpen());
-    }
-    if (db) {
-        db.classList.toggle('is-disabled', _isWordEditorOpen());
-        db.disabled = _isWordEditorOpen();
     }
     if (cb) {
         cb.classList.toggle('is-disabled', _isWordEditorOpen());

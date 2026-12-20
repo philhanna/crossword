@@ -34,7 +34,6 @@ registerActions({
     'puzzle-rename':         () => do_puzzle_rename(),
     'puzzle-close':          () => do_puzzle_close(),
     'puzzle-delete':         () => do_puzzle_delete(),
-    'puzzle-delete-current': () => do_puzzle_delete_current(),
 });
 
 // ---------------------------------------------------------------------------
@@ -331,8 +330,8 @@ async function do_puzzle_delete() {
 }
 
 async function do_puzzle_delete_current() {
-    // Delete the puzzle currently open in the editor. Used by the action
-    // bar's Delete button, and by Puzzle > Delete while the editor is open.
+    // Delete the puzzle currently open in the editor. Used by
+    // Puzzle > Delete while the editor is open.
     if (_isWordEditorOpen()) return;
     const name = AppState.puzzleName;
     if (!name) {
