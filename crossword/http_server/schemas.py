@@ -73,6 +73,9 @@ class AutofillBody(BaseModel):
     """POST /api/puzzles/{name}/autofill — no body fills the whole puzzle"""
     area: AreaBody | None = None
 
+    # Lowest word score to use for this fill; None means the configured default
+    min_score: float | None = None
+
 
 class ImportTextBody(BaseModel):
     """POST /api/import/{acrosslite,xd,ipuz,ccxml}"""

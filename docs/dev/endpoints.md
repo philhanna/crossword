@@ -16,8 +16,8 @@ Modules: `static_routes.py`
 | GET | `/` | [get_index](../../crossword/http_server/static_routes.py#L20) |
 | GET | `/static/css/theme.css` | [get_theme_css](../../crossword/http_server/static_routes.py#L29) |
 | GET | `/api/config` | [get_config](../../crossword/http_server/static_routes.py#L41) |
-| GET | `/api/settings` | [read_settings](../../crossword/http_server/static_routes.py#L47) |
-| PUT | `/api/settings` | [write_settings](../../crossword/http_server/static_routes.py#L53) |
+| GET | `/api/settings` | [read_settings](../../crossword/http_server/static_routes.py#L48) |
+| PUT | `/api/settings` | [write_settings](../../crossword/http_server/static_routes.py#L54) |
 
 ## Puzzles
 
@@ -51,9 +51,9 @@ Modules: `puzzle_routes.py`
 | POST | `/api/puzzles/{name}/redo` | [redo_puzzle](../../crossword/http_server/puzzle_routes.py#L288) |
 | POST | `/api/puzzles/{name}/clear` | [clear_puzzle](../../crossword/http_server/puzzle_routes.py#L296) |
 | POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](../../crossword/http_server/puzzle_routes.py#L304) |
-| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](../../crossword/http_server/puzzle_routes.py#L318) |
-| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](../../crossword/http_server/puzzle_routes.py#L325) |
-| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](../../crossword/http_server/puzzle_routes.py#L332) |
+| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](../../crossword/http_server/puzzle_routes.py#L320) |
+| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](../../crossword/http_server/puzzle_routes.py#L327) |
+| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](../../crossword/http_server/puzzle_routes.py#L334) |
 
 ## Attachments
 

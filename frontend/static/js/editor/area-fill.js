@@ -10,6 +10,7 @@ import { registerActions } from '../core/actions.js';
 import { apiFetch } from '../core/api.js';
 import { AppState } from '../core/state.js';
 import { clearMessageLine, showMessageLine, showRequestError } from '../ui/message-line.js';
+import { autofillWithRetry } from './autofill-score.js';
 import { BOXSIZE } from '../svg/grid-svg.js';
 import { renderPuzzleEditor } from './editor.js';
 import {
@@ -23,8 +24,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const AREA_SHADE = 'rgba(70,130,220,0.35)';
 const SPILL_SHADE = 'rgba(70,130,220,0.15)';
 
-// Clicks on these keep the mode on; a click on any other control ends it
-const OWN_CONTROLS = '#puzzle-svg, #puzzle-area-fill-btn, #puzzle-area-done-btn';
+// Clicks on these keep the mode on; a click on any other control ends it. The
+// dialogs are here for the prompt that follows a failed fill.
+const OWN_CONTROLS = '#puzzle-svg, #puzzle-area-fill-btn, #puzzle-area-done-btn, #ib, #mb';
 const CONTROLS = '[data-action], button, a, .app-menu-item';
 
 // on: whether the mode is on. rect: the chosen rectangle as {top, left,
@@ -242,7 +244,8 @@ async function fillArea() {
         // The area has no blanks left, so take the last fill out first
         if (retry) AppState.puzzleData = await apiFetch('POST', `${base}/undo`);
         try {
-            AppState.puzzleData = await apiFetch('POST', `${base}/autofill`, { area: area.rect });
+            AppState.puzzleData = await autofillWithRetry(
+                body => apiFetch('POST', `${base}/autofill`, body), { area: area.rect });
         } catch (e) {
             if (retry) AppState.puzzleData = await apiFetch('POST', `${base}/redo`);
             throw e;

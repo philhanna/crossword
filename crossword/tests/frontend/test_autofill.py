@@ -137,3 +137,15 @@ def test_selected_area_after_suggestions_are_listed(app_page, api):
     drag_area(page, (3, 3), (4, 4))
 
     expect(page.locator(".area-cell")).to_have_count(4)
+
+
+def test_minimum_score_override_shows_in_the_autofill_menu(app_page, api):
+    page = app_page
+    open_empty(page, api)
+    choose_autofill(page, "Minimum score")
+
+    page.locator("#ib-input").fill("25")
+    page.locator("#ib-ok").click()
+
+    page.locator("#puzzle-autofill-btn").click()
+    expect(page.locator(".context-menu-item", has_text="Minimum score")).to_contain_text("25, default")

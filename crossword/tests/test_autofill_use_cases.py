@@ -418,6 +418,30 @@ class TestAutofillScores:
         assert "No words fit 1-Across" in result.message
         assert result.message.endswith("A lower minimum score may help.")
 
+    def test_a_call_can_override_the_minimum_score(self):
+        scores = {w: 20 for w in THREE_LETTER_WORDS}
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, scores), min_word_score=60)
+
+        assert not uc.autofill(make_puzzle(), seed=1).success
+        assert uc.autofill(make_puzzle(), seed=1, min_score=0).success
+
+    def test_a_call_can_raise_the_minimum_score(self):
+        uc = AutofillUseCases(make_word_list(["cat", "dog", "pig"], {"cat": 90, "dog": 20, "pig": 20}))
+
+        result = uc.autofill(make_puzzle(), seed=1, min_score=60)
+
+        assert not result.success
+        assert result.message.endswith("A lower minimum score may help.")
+
+    def test_an_override_does_not_change_the_default(self):
+        uc = AutofillUseCases(make_word_list(THREE_LETTER_WORDS, {"zoo": 5}), min_word_score=60)
+
+        loose = uc._index_for(3, 0)
+        default = uc._index_for(3)
+
+        assert "ZOO" in loose.words
+        assert "ZOO" not in default.words
+
     def test_no_hint_without_a_minimum_score(self, autofill_uc):
         result = autofill_uc.autofill(make_puzzle(["QQ ", "   ", "   "]), seed=1)
 

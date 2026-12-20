@@ -6,6 +6,7 @@
 
 import { listenForActions } from './core/actions.js';
 import { apiFetch } from './core/api.js';
+import { setDefaultMinScore } from './editor/autofill-score.js';
 import { positionMessageLine, setMessageLineTimeout } from './ui/message-line.js';
 import { showView } from './ui/view.js';
 import './dashboard/dashboard.js';
@@ -34,6 +35,7 @@ async function start() {
         if (cfg.message_line_timeout_ms != null) {
             setMessageLineTimeout(cfg.message_line_timeout_ms);
         }
+        setDefaultMinScore(cfg.min_word_score);
     } catch (e) { /* use default */ }
 
     positionMessageLine();

@@ -41,7 +41,8 @@ def get_theme_css(app: Container):
 @router.get("/api/config", tags=["config"])
 def get_config(app: Container):
     """Return the handful of config values the frontend needs at startup."""
-    return {"message_line_timeout_ms": app.config.get("message_line_timeout_ms", None)}
+    return {"message_line_timeout_ms": app.config.get("message_line_timeout_ms", None),
+            "min_word_score": app.word_uc.min_word_score}
 
 
 @router.get("/api/settings", tags=["settings"])

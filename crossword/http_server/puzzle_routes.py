@@ -305,13 +305,15 @@ def clear_puzzle(name: str, app: Container, user_id: UserId):
 def autofill_puzzle(name: str, app: Container, user_id: UserId,
                     body: AutofillBody | None = None):
     """Fill incomplete words from the word list, as one undo step: every one,
-    or those with a blank square in the area given.
+    or those with a blank square in the area given. A min_score overrides
+    the configured minimum word score for this fill.
 
     Answers 400 with the reason, leaving the puzzle unchanged, when no fill
     is found."""
     with puzzle_errors(name):
         area = Area(**body.area.model_dump()) if body and body.area else None
-        puzzle = app.puzzle_uc.autofill(user_id, name, area=area)
+        puzzle = app.puzzle_uc.autofill(user_id, name, area=area,
+                                        min_score=body.min_score if body else None)
     return puzzle_response(puzzle)
 
 

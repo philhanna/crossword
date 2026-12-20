@@ -660,7 +660,8 @@ class PuzzleUseCases:
         return puzzle
 
     def autofill(self, user_id: int, name: str, time_limit: float | None = None,
-                 seed: int | None = None, area: Area | None = None) -> Puzzle:
+                 seed: int | None = None, area: Area | None = None,
+                 min_score: float | None = None) -> Puzzle:
         """
         Fill every incomplete word of a puzzle from the word list and save
         the result. Complete words, locked words and letters already placed
@@ -673,6 +674,9 @@ class PuzzleUseCases:
             seed: Random seed, to repeat a run
             area: Fill only the words with a blank square in this part of the
                 grid; fill the whole puzzle if None
+            min_score: Lowest score a scored word may have and still be
+                used, for this call only (default: the min_word_score
+                setting; 0 uses every word)
 
         Returns:
             Updated Puzzle object
@@ -686,7 +690,8 @@ class PuzzleUseCases:
         options = {} if time_limit is None else {"time_limit": time_limit}
 
         def fill(puzzle):
-            result = self.autofill_uc.autofill(puzzle, seed=seed, area=area, **options)
+            result = self.autofill_uc.autofill(puzzle, seed=seed, area=area,
+                                           min_score=min_score, **options)
             if not result.success:
                 raise AutofillError(result.message)
 

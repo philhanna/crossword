@@ -165,7 +165,15 @@ class TestPuzzleRoutes:
         response = client.post("/api/puzzles/demo/autofill")
 
         assert response.status_code == 200
-        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=None)
+        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=None, min_score=None)
+
+    def test_autofill_passes_a_min_score_through(self, client, container):
+        container.puzzle_uc.autofill.return_value = TestPuzzle.create_solved_atlantic_puzzle()
+
+        response = client.post("/api/puzzles/demo/autofill", json={"min_score": 25})
+
+        assert response.status_code == 200
+        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=None, min_score=25)
 
     def test_autofill_passes_the_area_through(self, client, container):
         container.puzzle_uc.autofill.return_value = TestPuzzle.create_solved_atlantic_puzzle()
@@ -174,7 +182,7 @@ class TestPuzzleRoutes:
         response = client.post("/api/puzzles/demo/autofill", json={"area": area})
 
         assert response.status_code == 200
-        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=Area(1, 2, 3, 4))
+        container.puzzle_uc.autofill.assert_called_once_with(1, "demo", area=Area(1, 2, 3, 4), min_score=None)
 
     def test_autofill_with_an_incomplete_area_is_a_400(self, client, container):
         response = client.post("/api/puzzles/demo/autofill", json={"area": {"top": 1}})
@@ -670,10 +678,12 @@ class TestFrontendRoutes:
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("text/html")
 
-    def test_config_comes_from_the_wired_config(self, client):
+    def test_config_comes_from_the_wired_config(self, client, container):
+        container.word_uc.min_word_score = 40
+
         response = client.get("/api/config")
 
-        assert response.json() == {"message_line_timeout_ms": 1000}
+        assert response.json() == {"message_line_timeout_ms": 1000, "min_word_score": 40}
 
     def test_theme_css_is_empty_without_a_theme_color(self, client):
         response = client.get("/static/css/theme.css")

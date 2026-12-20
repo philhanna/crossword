@@ -19,6 +19,7 @@ import {
 import {
     forgetAttachments, renderAttachmentsPanel,
 } from './attachments-panel.js';
+import { askMinScore, autofillWithRetry, minScoreMenuLabel } from './autofill-score.js';
 import { renderClues, restoreCluesScroll, saveCluesScroll } from './clues-panel.js';
 import {
     cachedFillOrder, do_puzzle_fill_order, fillOrder, forgetFillOrders,
@@ -550,6 +551,7 @@ function showAutofillMenu(button) {
     showContextMenu(rect.left, rect.bottom + 2, [
         { label: 'Whole puzzle', onClick: () => do_puzzle_autofill() },
         { label: 'Selected area', onClick: () => startAreaFill() },
+        { label: minScoreMenuLabel(), onClick: () => askMinScore() },
     ]);
 }
 
@@ -560,8 +562,8 @@ async function do_puzzle_autofill() {
     if (btn) { btn.classList.add('is-disabled'); btn.disabled = true; }
     showMessageLine('Autofilling\u2026', 'notice', 0);
     try {
-        AppState.puzzleData = await apiFetch('POST',
-            `/api/puzzles/${encodeURIComponent(AppState.puzzleWorkingName)}/autofill`);
+        AppState.puzzleData = await autofillWithRetry(body => apiFetch('POST',
+            `/api/puzzles/${encodeURIComponent(AppState.puzzleWorkingName)}/autofill`, body));
         if (getSelectedWord()) {
             _refreshSelectedWordFromPuzzleData();
         }

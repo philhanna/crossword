@@ -19,8 +19,8 @@ Modules: `static_routes.py`
 | GET | `/` | [get_index](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L20) |
 | GET | `/static/css/theme.css` | [get_theme_css](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L29) |
 | GET | `/api/config` | [get_config](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L41) |
-| GET | `/api/settings` | [read_settings](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L47) |
-| PUT | `/api/settings` | [write_settings](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L53) |
+| GET | `/api/settings` | [read_settings](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L48) |
+| PUT | `/api/settings` | [write_settings](https://github.com/philhanna/crossword/blob/main/crossword/http_server/static_routes.py#L54) |
 
 Everything else under `/static/` is served by a `StaticFiles` mount rather
 than a route, so it does not appear in the table above.
@@ -57,9 +57,9 @@ Modules: `puzzle_routes.py`
 | POST | `/api/puzzles/{name}/redo` | [redo_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L288) |
 | POST | `/api/puzzles/{name}/clear` | [clear_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L296) |
 | POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L304) |
-| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L318) |
-| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L325) |
-| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L332) |
+| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L320) |
+| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L327) |
+| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L334) |
 
 ## Attachments
 

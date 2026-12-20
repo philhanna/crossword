@@ -76,11 +76,11 @@ class AutofillUseCases:
     def __init__(self, word_list: WordListPort, min_word_score: float = 0):
         self.word_list = word_list
         self.min_word_score = min_word_score
-        self._index_by_length: dict[int, _LengthIndex] = {}
+        self._index_cache: dict[tuple[int, float], _LengthIndex] = {}
 
     def autofill(self, puzzle, time_limit: float = DEFAULT_TIME_LIMIT,
-                 seed: int | None = None,
-                 area: Area | None = None) -> AutofillResult:
+                 seed: int | None = None, area: Area | None = None,
+                 min_score: float | None = None) -> AutofillResult:
         """
         Fill every incomplete word of the puzzle, or change nothing. Given an
         area, fill only the words with a blank square inside it, including
@@ -96,6 +96,9 @@ class AutofillUseCases:
             time_limit: Seconds to search before giving up
             seed: Random seed, for repeating a run; chosen at random if None
             area: The part of the grid to fill; the whole grid if None
+            min_score: Lowest score a scored word may have and still be
+                used, for this call only; the min_word_score default if
+                None. 0 uses every word. Unscored words are always used.
 
         Returns:
             An AutofillResult; check its success flag.
@@ -109,18 +112,20 @@ class AutofillUseCases:
             seed = random.randrange(1_000_000)
         result = AutofillResult(seed=seed)
 
-        search = self._start_search(puzzle, time_limit, seed, area, result)
+        if min_score is None:
+            min_score = self.min_word_score
+        search = self._start_search(puzzle, time_limit, seed, area, result, min_score)
         if search is None:
             return result
         if not search.run():
-            result.message = self._with_hint(search.failure_message())
+            result.message = self._with_hint(search.failure_message(), min_score)
             return result
 
         result.fills = search.fills()
         puzzle.apply_fill(result.fills)
         return result
 
-    def _start_search(self, puzzle, time_limit, seed, area, result):
+    def _start_search(self, puzzle, time_limit, seed, area, result, min_score):
         """Build the search, or return None (with result.message set) if the
         puzzle can be seen to be unfillable before searching."""
         words = list(puzzle.across_words.values()) + list(puzzle.down_words.values())
@@ -143,7 +148,7 @@ class AutofillUseCases:
                     f"can't be changed. Unlock it or fill it first.")
                 return None
 
-        indexes = {n: self._index_for(n) for n in {w.length for w in incomplete}}
+        indexes = {n: self._index_for(n, min_score) for n in {w.length for w in incomplete}}
         targets = {(w.seq, w.direction) for w in chosen}
         search = _Search(puzzle, words, indexes, time_limit, random.Random(seed),
                          targets, area is not None)
@@ -152,30 +157,33 @@ class AutofillUseCases:
         if stuck is not None:
             result.message = self._with_hint(
                 f"No words fit {stuck.label} as it stands "
-                f"(pattern {stuck.pattern()}).")
+                f"(pattern {stuck.pattern()}).", min_score)
             return None
         return search
 
-    def _with_hint(self, message: str) -> str:
-        """Add the advice to try a lower minimum score, if one is set."""
-        if not self.min_word_score:
+    def _with_hint(self, message: str, min_score: float) -> str:
+        """Add the advice to try a lower minimum score, if one is in force."""
+        if not min_score:
             return message
         return f"{message} A lower minimum score may help."
 
-    def _index_for(self, length: int) -> "_LengthIndex":
-        if length not in self._index_by_length:
+    def _index_for(self, length: int, min_score: float | None = None) -> "_LengthIndex":
+        if min_score is None:
+            min_score = self.min_word_score
+        key = (length, min_score)
+        if key not in self._index_cache:
             words = [w.upper() for w in self.word_list.get_matches(".*", length=length)]
             words = [w for w in words if len(w) == length and w.isascii() and w.isalpha()]
-            if self.min_word_score:
+            if min_score:
                 words = [w for w in words
-                         if (s := self.word_list.get_score(w)) is None or s >= self.min_word_score]
+                         if (s := self.word_list.get_score(w)) is None or s >= min_score]
             scores = {w: self._score(w) for w in words}
 
             # Best first; the sort is stable, so equal scores stay alphabetical
             words.sort(key=lambda w: -scores[w])
             bands = [int(scores[w] // SCORE_BAND_WIDTH) for w in words]
-            self._index_by_length[length] = _LengthIndex(words, length, bands)
-        return self._index_by_length[length]
+            self._index_cache[key] = _LengthIndex(words, length, bands)
+        return self._index_cache[key]
 
     def _score(self, word: str) -> float:
         score = self.word_list.get_score(word)
