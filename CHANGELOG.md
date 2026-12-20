@@ -6,6 +6,13 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.9.1] - 2026-12-19
+
+### Changed
+
+- The README and use case pages describe the Wikipedia summary in word
+  definitions
+
 ## [6.9.0] - 2026-12-19
 
 ### Added
@@ -538,6 +545,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.9.1]: https://github.com/philhanna/crossword/compare/6.9.0...6.9.1
 [6.9.0]: https://github.com/philhanna/crossword/compare/6.8.0...6.9.0
 [6.8.0]: https://github.com/philhanna/crossword/compare/6.7.2...6.8.0
 [6.7.2]: https://github.com/philhanna/crossword/compare/6.7.1...6.7.2
