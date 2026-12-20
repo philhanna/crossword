@@ -1,12 +1,12 @@
 ---
 name: sync-docs
-description: Bring this project's documentation back in step with the code. Use when the user asks to update, refresh, sync, or check the docs, after a refactor or rename that moved modules around, when a tool or endpoint is added or deleted, or before cutting a release. Covers README.md and docs/**, including the generated endpoint reference and the code links inside the design docs.
+description: Bring this project's documentation back in step with the code. Use when the user asks to update, refresh, sync, or check the docs, after a refactor or rename that moved modules around, when a tool or endpoint is added or deleted, or before cutting a release. Covers README.md and docs/**, including the generated endpoint reference and the code links inside the design docs, and the GitHub wiki when the user asks for it.
 ---
 
 # Sync the docs to the code
 
-Work through the four steps below in order and report at the end. Do not
-commit unless the user asks.
+Work through steps 1 to 4 in order and report at the end; step 5 is only for
+when the user asks for the wiki. Do not commit unless the user asks.
 
 ## Scope
 
@@ -18,7 +18,8 @@ Out of scope unless the user says otherwise:
   bump-version procedure, not to a doc sync.
 - The GitHub wiki, a separate checkout at `../crossword.wiki`. README links
   into it for Installation, Configuration and Running the Server. If a change
-  invalidates one of those pages, say so in the report rather than editing it.
+  invalidates a wiki page, say so in the report rather than editing it. When
+  the user does ask for the wiki, follow step 5.
 
 ## The three kinds of doc
 
@@ -28,8 +29,8 @@ this task goes bad.
 | Kind | Files | Rule |
 |---|---|---|
 | Generated | `docs/dev/endpoints.md`, `docs/dev/endpoints-wiki.md` | Never hand-edit. Run its generator, which writes both. |
-| Living reference | `README.md`, `docs/dev/usecases.md` | Must describe the code as it is today. Edit freely. |
-| Design doc | `docs/dev/no_duplicate_words.md`, `puzzle_content_snapshots.md`, `puzzle_save_comments.md`, `puzzle_state_history.md`, `word_editor_regex_search.md` | A point-in-time record of a proposal. **Do not rewrite the prose to match today's code.** Fix only the links. |
+| Living reference | `README.md`, `docs/dev/usecases.md`, `docs/dev/frontend.md` | Must describe the code as it is today. Edit freely. |
+| Design doc | Every other file under `docs/`: designs, requirements and project plans | A point-in-time record of a proposal. **Do not rewrite the prose to match today's code.** Fix only the links. |
 
 A design doc that argues for a design which shipped differently, or never
 shipped at all, is still correct as a record of what was proposed. If one has
@@ -82,14 +83,23 @@ edited, open the linked lines and confirm they still say what the doc claims.
 
 ## Step 3 — Reconcile the living reference docs
 
-Each check below is a list in a doc against a list from the code. Every item
-in the code needs a row, and every row needs an item in the code.
+Most checks below compare a list in a doc with a list from the code. Every
+item in the code needs a row, and every row needs an item in the code.
+
+Lists are not enough. Claims about behaviour go stale too, or were never
+right: a rotation angle, a sort order, a config file path. Check each one you
+touch, and each one about code that changed, against the code itself, not
+against a docstring summary or another doc.
 
 **README architecture table** (`## Architecture`):
 
 ```bash
 ls crossword/ports crossword/adapters crossword/use_cases frontend/static/js
 ```
+
+**README requirements and setup** (`## Requirements`, `## Setup`): compare
+with `pyproject.toml`, and the config file paths with the function that builds
+them in `crossword/__init__.py`. Linux and macOS use different paths.
 
 **README tools tables** (`### User`, `### Dev`):
 
@@ -120,6 +130,16 @@ return type. Private helpers, the leading underscore ones, stay out. The
 injected-ports column comes from each constructor. The doc's own convention
 is that `user_id` is omitted from every signature, so keep omitting it.
 
+**frontend.md** — the file tree, the state table and the side panels:
+
+```bash
+ls frontend/static/js/* frontend/static/css
+grep -n "tabList\|const labels\|registerActions" -r frontend/static/js
+```
+
+Every module belongs in the tree under `## Where things live`, and every
+module that keeps state has a row under `## Who owns which state`.
+
 ## Step 4 — Sweep for stale names
 
 Grep the docs for things the code no longer has. Build the list from whatever
@@ -131,11 +151,40 @@ grep -rn "<removed-name>" README.md docs/
 
 Check the README table of contents still matches its headings, and that the
 prose in `## Using the application` still describes the views the frontend
-actually ships.
+actually ships. Look for features that are missing as well as ones that are
+wrong: go through the menus in `frontend/index.html`, the action bar and
+sidebar tabs in `editor/editor.js`, and the commits since the README last
+changed:
+
+```bash
+git log --oneline "$(git log -1 --format=%h -- README.md)"..HEAD
+```
+
+## Step 5 — The wiki (only when asked)
+
+Work in `../crossword.wiki`. Check `git status` there first, so you don't mix
+your edits with someone else's.
+
+| Page | How to update it |
+|---|---|
+| `API-Reference.md` | `cp docs/dev/endpoints-wiki.md ../crossword.wiki/API-Reference.md` |
+| `Frontend-Internals.md` | A copy of `docs/dev/frontend.md`, with its relative links made into GitHub URLs and the note at the top kept |
+| `User-Guide.md`, `userguide-*.md`, `Home.md` | Written for people using the app. Every user-visible feature needs a page or a section, linked from `User-Guide.md` |
+| `Developer-Guide.md`, `Database-Schema.md`, `Contact-Points.md` | Check the layer table and tools, the `CREATE TABLE` statements in `sqlite_persistence_adapter.py`, and the `apiFetch(` calls respectively |
+| `Installation.md`, `Configuration.md`, `Running-the-Server.md` | Check against `pyproject.toml`, `samples/config.yaml`, `settings_adapter.py` and `run_server` |
+
+Leave the reference pages that aren't about the app, such as
+`Puzzle-Guidelines.md` and `Publishers.md`.
+
+`check_links.py` does not cover the wiki. Check that every `[[...]]` link,
+relative link and image you add points at a page or file that exists. You
+can't refresh screenshots from the code, so report the ones likely to be out
+of date.
 
 ## Report
 
 Close with a short list of what changed, then, separately, anything you left
 for the user to decide: a design doc that has drifted from what shipped, a
 wiki page that now looks wrong, a doc claim you could not verify from the
-code. Say plainly which files you edited and that nothing is committed.
+code. Say plainly which files you edited, in which checkout, and that nothing
+is committed.
