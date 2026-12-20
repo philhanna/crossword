@@ -6,6 +6,24 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.8.0] - 2026-12-19
+
+### Added
+
+- Puzzle attachments: link files to a puzzle from the new Files tab. Every
+  changed version is kept in the database, files can be checked out, checked
+  in and restored, and they are synced when a puzzle is opened, saved or
+  closed (#252)
+- `tools/user/xd_to_solution_pdf.py` makes a solution PDF from an `.xd` file
+- A use case page for every use case method, under `docs/usecases/`
+
+### Changed
+
+- The `crossword.use_cases` package is now `crossword.usecases`
+- Deleting a puzzle warns that its attachments and their stored versions are
+  deleted too
+- The use case reference is split into one page per class
+
 ## [6.7.2] - 2026-12-18
 
 ### Fixed
@@ -508,6 +526,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.8.0]: https://github.com/philhanna/crossword/compare/6.7.2...6.8.0
 [6.7.2]: https://github.com/philhanna/crossword/compare/6.7.1...6.7.2
 [6.7.1]: https://github.com/philhanna/crossword/compare/6.7.0...6.7.1
 [6.7.0]: https://github.com/philhanna/crossword/compare/6.6.0...6.7.0
