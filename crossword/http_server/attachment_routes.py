@@ -64,6 +64,13 @@ def sync_attachments(name: str, app: Container, user_id: UserId):
     return {"results": results}
 
 
+@router.post("/{attachment_id}/checkin")
+def check_in_attachment(name: str, attachment_id: int, app: Container, user_id: UserId):
+    """Store a checked-out file and delete it from disk."""
+    with _attachment_errors(name):
+        return app.attachment_uc.check_in(user_id, name, attachment_id)
+
+
 @router.put("/{attachment_id}/path")
 def relink_attachment(name: str, attachment_id: int, body: AttachmentPathBody,
                       app: Container, user_id: UserId):

@@ -1,8 +1,9 @@
 """
 AttachmentUseCases - files linked to a puzzle, with every changed version kept.
 
-The file on disk is the master copy; syncing stores a zipped copy of it
-whenever its contents differ from the latest one stored.
+The database keeps the files. One can be checked out to disk to work on, and
+checked in again, which removes it from disk. While it is out, syncing
+stores a zipped copy whenever its contents differ from the latest one.
 """
 
 import hashlib
@@ -43,14 +44,42 @@ class AttachmentUseCases:
         self._require_saved(puzzle)
         return [self._sync_one(a) for a in self.persistence.list_attachments(user_id, puzzle)]
 
+    def check_in(self, user_id: int, puzzle: str, attachment_id: int) -> dict:
+        """
+        Store a checked-out file and then delete it from disk.
+
+        The file is deleted only once the stored copy has been read back and
+        found to match what is on disk at that moment.
+        """
+        self._require_saved(puzzle)
+        attachment = self.persistence.get_attachment(user_id, puzzle, attachment_id)
+        data = self._read_or_reject(attachment.path)
+        self.persistence.add_version_if_changed(
+            attachment_id, *self._pack(attachment.name, data))
+        latest = self.persistence.list_attachment_versions(attachment_id)[0]
+        stored = self._unpack(
+            self.persistence.get_attachment_content(attachment_id, latest.id))
+        if stored != data or self._read_or_reject(attachment.path) != data:
+            raise ValueError(f"{attachment.name} changed while being checked in; try again")
+        try:
+            self.files.delete(attachment.path)
+        except FileUnavailableError as e:
+            raise ValueError(str(e))
+        return self._describe(attachment)
+
     def relink(self, user_id: int, puzzle: str, attachment_id: int, path: str) -> dict:
-        """Point an attachment at another path, keeping its versions."""
+        """
+        Point an attachment at another path, keeping its versions.
+
+        Nothing need be there yet: the path is then where check out will write.
+        """
         self._require_saved(puzzle)
         path = self.files.normalize(path)
-        data = self._read_or_reject(path)
+        data = self._read_or_reject(path) if self.files.exists(path) else None
         name = os.path.basename(path)
         self.persistence.update_attachment(user_id, puzzle, attachment_id, name, path)
-        self.persistence.add_version_if_changed(attachment_id, *self._pack(name, data))
+        if data is not None:
+            self.persistence.add_version_if_changed(attachment_id, *self._pack(name, data))
         return self._describe(Attachment(attachment_id, name, path))
 
     def remove(self, user_id: int, puzzle: str, attachment_id: int) -> None:
@@ -67,10 +96,11 @@ class AttachmentUseCases:
             for v in self.persistence.list_attachment_versions(attachment_id)
         ]
 
-    def restore(self, user_id: int, puzzle: str, attachment_id: int, version_id: int,
-                path: str | None = None, overwrite: bool = False) -> dict:
+    def restore(self, user_id: int, puzzle: str, attachment_id: int,
+                version_id: int | None = None, path: str | None = None, overwrite: bool = False) -> dict:
         """
-        Write a stored version to disk.
+        Write a stored version to disk; with no version_id, the latest one,
+        which is how a file is checked out.
 
         If that would replace different contents and overwrite is False,
         nothing is written and the result has needs_confirm set, with
@@ -78,6 +108,8 @@ class AttachmentUseCases:
         """
         self._require_saved(puzzle)
         attachment = self.persistence.get_attachment(user_id, puzzle, attachment_id)
+        if version_id is None:
+            version_id = self.persistence.list_attachment_versions(attachment_id)[0].id
         data = self._unpack(
             self.persistence.get_attachment_content(attachment_id, version_id))
         target = self.files.normalize(path or attachment.path)
@@ -129,10 +161,15 @@ class AttachmentUseCases:
         latest = self.persistence.list_attachment_versions(attachment.id)[0]
         detail = None
         try:
-            data = self.files.read(attachment.path, MAX_SIZE)
-            status = "up_to_date" if self._digest(data) == latest.sha256 else "changed"
+            data = self._read_if_present(attachment.path)
+            if data is None:
+                status = "stored"
+            elif self._digest(data) == latest.sha256:
+                status = "checked_out"
+            else:
+                status = "changed"
         except (FileUnavailableError, PathNotAllowedError) as e:
-            status, detail = "missing", str(e)
+            status, detail = "unreadable", str(e)
         return {
             "id": attachment.id,
             "name": attachment.name,
@@ -145,12 +182,20 @@ class AttachmentUseCases:
     def _sync_one(self, attachment: Attachment) -> dict:
         result = {"id": attachment.id, "name": attachment.name, "detail": None}
         try:
-            data = self.files.read(attachment.path, MAX_SIZE)
+            data = self._read_if_present(attachment.path)
         except (FileUnavailableError, PathNotAllowedError) as e:
-            return {**result, "result": "missing", "detail": str(e)}
+            return {**result, "result": "unreadable", "detail": str(e)}
+        if data is None:
+            return {**result, "result": "checked_in"}
         stored = self.persistence.add_version_if_changed(
             attachment.id, *self._pack(attachment.name, data))
         return {**result, "result": "stored" if stored else "unchanged"}
+
+    def _read_if_present(self, path: str) -> bytes | None:
+        """The file's contents, or None when it is not on disk."""
+        if not self.files.exists(path):
+            return None
+        return self.files.read(path, MAX_SIZE)
 
     def _unpack(self, content: bytes) -> bytes:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:

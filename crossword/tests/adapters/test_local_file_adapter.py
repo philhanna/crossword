@@ -71,3 +71,10 @@ def test_missing_folder_and_oversized_files(files, home):
         files.read(str(home))
     with pytest.raises(FileUnavailableError):
         files.write(str(home / "no" / "file"), b"x")
+
+
+def test_delete_removes_a_link_not_its_target(files, home):
+    (home / "real").write_text("x")
+    (home / "link").symlink_to(home / "real")
+    files.delete(str(home / "link"))
+    assert os.listdir(home) == ["real"]

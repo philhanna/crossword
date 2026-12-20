@@ -69,10 +69,11 @@ Files linked to a puzzle, with every changed version kept — see
 | `attach` | Link a file and store its first version |
 | `list_attachments` | Each attachment with its status |
 | `sync` | Store a new version of each changed file |
+| `check_in` | Store a file, then delete it from disk |
 | `relink` | Point an attachment at another path |
 | `remove` | Delete an attachment and its versions |
 | `list_versions` | Newest first |
-| `restore` | Write a version to disk, asking before overwriting |
+| `restore` | Write a version to disk (the latest is "check out"), asking before overwriting |
 | `copy_links` | Give a new puzzle the same links (Save As) |
 
 ## WordUseCases

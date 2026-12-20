@@ -68,6 +68,13 @@ class LocalFileAdapter(FilePort):
                 os.unlink(temp_name)
             raise FileUnavailableError(f"Cannot write {path}: {e.strerror}")
 
+    def delete(self, path: str) -> None:
+        self._checked(path)
+        try:
+            os.unlink(path)
+        except OSError as e:
+            raise FileUnavailableError(f"Cannot delete {path}: {e.strerror}")
+
     @property
     def home(self) -> str:
         return self._home or str(Path.home())

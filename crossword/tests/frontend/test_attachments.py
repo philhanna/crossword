@@ -25,7 +25,7 @@ def test_attach_save_restore_and_remove(app_page, api, tmp_path, monkeypatch):
     page.locator(".sidebar-tab", has_text="Files").click()
     page.locator("[data-action=files-attach]").click()
     answer_input_box(page, "~/notes.txt")
-    expect(page.locator(".files-status")).to_contain_text("Up to date")
+    expect(page.locator(".files-status")).to_have_text("Checked out")
 
     # Saving an unchanged puzzle still picks up the changed file
     notes.write_text("second")
@@ -42,6 +42,30 @@ def test_attach_save_restore_and_remove(app_page, api, tmp_path, monkeypatch):
     page.locator("[data-action=files-remove]").click()
     confirm_message_box(page)
     expect(page.locator(".files-item")).to_have_count(0)
+
+
+def test_check_in_and_check_out(app_page, api, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    notes = tmp_path / "notes.txt"
+    notes.write_text("first")
+    api.create_puzzle("five")
+    api.call("POST", "/api/puzzles/five/attachments", {"path": "~/notes.txt"})
+    page = app_page
+    page.reload()
+    open_from_dashboard(page, "five")
+    page.locator(".sidebar-tab", has_text="Files").click()
+
+    page.locator("[data-action=files-check-in]").click()
+    expect(page.locator(".files-status")).to_have_text("Stored")
+    assert not notes.exists()
+
+    page.locator(".ab-btn", has_text="Close").click()
+    expect(page.locator(".dash")).to_be_visible()
+    open_from_dashboard(page, "five")
+    page.locator(".sidebar-tab", has_text="Files").click()
+    page.locator("[data-action=files-check-out]").click()
+    expect(page.locator(".files-status")).to_have_text("Checked out")
+    assert notes.read_text() == "first"
 
 
 def test_save_as_takes_the_links(app_page, api, tmp_path, monkeypatch):

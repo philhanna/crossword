@@ -39,3 +39,7 @@ class FilePort(ABC):
     @abstractmethod
     def write(self, path: str, data: bytes) -> None:
         """Replace the file's contents, leaving the old file intact on failure."""
+
+    @abstractmethod
+    def delete(self, path: str) -> None:
+        """Remove the file. A link is removed, not what it leads to."""

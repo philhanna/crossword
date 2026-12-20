@@ -350,7 +350,8 @@ async function do_puzzle_delete_current() {
 function confirmDelete(name) {
     return askConfirm('Delete puzzle',
         `Are you sure you want to delete puzzle <b>'${escapeHtml(name)}'</b>? ` +
-        'Its attachments and their stored versions will be deleted too. Files on disk are not touched.');
+        'Its attachments and their stored versions will be deleted too, ' +
+        'including any checked-in files that exist nowhere else.');
 }
 
 // ---------------------------------------------------------------------------

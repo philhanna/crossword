@@ -64,10 +64,11 @@ Modules: `attachment_routes.py`
 | GET | `/api/puzzles/{name}/attachments` | [list_attachments](../../crossword/http_server/attachment_routes.py#L44) |
 | POST | `/api/puzzles/{name}/attachments` | [attach_file](../../crossword/http_server/attachment_routes.py#L52) |
 | POST | `/api/puzzles/{name}/attachments/sync` | [sync_attachments](../../crossword/http_server/attachment_routes.py#L59) |
-| PUT | `/api/puzzles/{name}/attachments/{attachment_id}/path` | [relink_attachment](../../crossword/http_server/attachment_routes.py#L67) |
-| DELETE | `/api/puzzles/{name}/attachments/{attachment_id}` | [remove_attachment](../../crossword/http_server/attachment_routes.py#L75) |
-| GET | `/api/puzzles/{name}/attachments/{attachment_id}/versions` | [list_attachment_versions](../../crossword/http_server/attachment_routes.py#L83) |
-| POST | `/api/puzzles/{name}/attachments/{attachment_id}/restore` | [restore_attachment](../../crossword/http_server/attachment_routes.py#L91) |
+| POST | `/api/puzzles/{name}/attachments/{attachment_id}/checkin` | [check_in_attachment](../../crossword/http_server/attachment_routes.py#L67) |
+| PUT | `/api/puzzles/{name}/attachments/{attachment_id}/path` | [relink_attachment](../../crossword/http_server/attachment_routes.py#L74) |
+| DELETE | `/api/puzzles/{name}/attachments/{attachment_id}` | [remove_attachment](../../crossword/http_server/attachment_routes.py#L82) |
+| GET | `/api/puzzles/{name}/attachments/{attachment_id}/versions` | [list_attachment_versions](../../crossword/http_server/attachment_routes.py#L90) |
+| POST | `/api/puzzles/{name}/attachments/{attachment_id}/restore` | [restore_attachment](../../crossword/http_server/attachment_routes.py#L98) |
 
 ## Words
 

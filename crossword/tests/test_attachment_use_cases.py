@@ -38,7 +38,7 @@ def versions(uc, attachment, puzzle="one"):
 def test_attach_stores_the_first_version(uc, notes):
     attached = uc.attach(1, "one", str(notes))
     assert attached["name"] == "notes.txt"
-    assert attached["status"] == "up_to_date"
+    assert attached["status"] == "checked_out"
     assert [v["size"] for v in versions(uc, attached)] == [5]
 
 
@@ -51,13 +51,49 @@ def test_sync_stores_only_changes(uc, notes):
     assert [v["size"] for v in versions(uc, attached)] == [7, 5]
 
 
-def test_missing_and_oversized_files_keep_their_versions(uc, notes):
+def test_oversized_file_keeps_its_versions(uc, notes):
     attached = uc.attach(1, "one", str(notes))
     notes.write_bytes(b"x" * (MAX_SIZE + 1))
-    assert uc.sync(1, "one")[0]["result"] == "missing"
-    notes.unlink()
-    assert uc.sync(1, "one")[0]["result"] == "missing"
-    assert uc.list_attachments(1, "one")[0]["status"] == "missing"
+    assert uc.sync(1, "one")[0]["result"] == "unreadable"
+    assert uc.list_attachments(1, "one")[0]["status"] == "unreadable"
+    with pytest.raises(ValueError):
+        uc.check_in(1, "one", attached["id"])
+    assert notes.exists()
+    assert len(versions(uc, attached)) == 1
+
+
+def test_check_in_then_check_out(uc, notes):
+    attached = uc.attach(1, "one", str(notes))
+    notes.write_bytes(b"latest")
+
+    assert uc.check_in(1, "one", attached["id"])["status"] == "stored"
+    assert not notes.exists()
+    assert uc.sync(1, "one")[0]["result"] == "checked_in"
+    assert len(versions(uc, attached)) == 2
+
+    assert not uc.restore(1, "one", attached["id"])["needs_confirm"]
+    assert notes.read_bytes() == b"latest"
+
+
+def test_check_in_keeps_the_file_if_it_changes_meanwhile(uc, notes, monkeypatch):
+    attached = uc.attach(1, "one", str(notes))
+    store = uc.persistence.add_version_if_changed
+
+    def store_then_edit(*args):
+        result = store(*args)
+        notes.write_bytes(b"edited meanwhile")
+        return result
+
+    monkeypatch.setattr(uc.persistence, "add_version_if_changed", store_then_edit)
+    with pytest.raises(ValueError):
+        uc.check_in(1, "one", attached["id"])
+    assert notes.read_bytes() == b"edited meanwhile"
+
+
+def test_relink_to_a_path_with_nothing_there(uc, notes, tmp_path):
+    attached = uc.attach(1, "one", str(notes))
+    result = uc.relink(1, "one", attached["id"], str(tmp_path / "later.txt"))
+    assert result["status"] == "stored"
     assert len(versions(uc, attached)) == 1
 
 
@@ -119,7 +155,7 @@ def test_copy_links_takes_only_the_latest_version(uc, notes):
     uc.sync(1, "one")
     uc.copy_links(1, "one", "two")
     copied = uc.list_attachments(1, "two")[0]
-    assert copied["status"] == "up_to_date"
+    assert copied["status"] == "checked_out"
     assert len(versions(uc, copied, "two")) == 1
 
 

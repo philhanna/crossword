@@ -14,6 +14,8 @@ import { renderPuzzleEditorRhs } from './editor.js';
 registerActions({
     'files-attach':     () => attachFile(),
     'files-sync':       () => syncNow(),
+    'files-check-in':   (el) => checkIn(Number(el.dataset.id)),
+    'files-check-out':  (el) => checkOut(Number(el.dataset.id)),
     'files-relink':     (el) => changePath(Number(el.dataset.id)),
     'files-remove':     (el) => removeAttachment(Number(el.dataset.id)),
     'files-versions':   (el) => toggleVersions(Number(el.dataset.id)),
@@ -22,9 +24,10 @@ registerActions({
 });
 
 const STATUS_LABELS = {
-    up_to_date: 'Up to date',
-    changed: 'Changed on disk',
-    missing: 'File missing',
+    stored: 'Stored',
+    checked_out: 'Checked out',
+    changed: 'Checked out, changed',
+    unreadable: 'Cannot read file',
 };
 
 // The list for the puzzle called `name`, and the one attachment whose
@@ -76,26 +79,28 @@ export function reportAttachmentSync(sync, { onlyProblems = false } = {}) {
         .filter(r => r.result === result)
         .map(r => r.name)
         .join(', ');
-    const missing = named('missing');
+    const unreadable = named('unreadable');
     const stored = named('stored');
-    if (missing) {
-        showMessageLine(`Could not read attached file: ${missing}`, 'error');
+    if (unreadable) {
+        showMessageLine(`Could not read attached file: ${unreadable}`, 'error');
     } else if (stored && !onlyProblems) {
         showMessageLine(`Stored a new version of ${stored}.`, 'notice');
     }
 }
 
 function renderItem(item) {
-    const stored = item.status === 'up_to_date' ? ` (${formatTime(item.stored_at)})` : '';
+    const onDisk = item.status === 'checked_out' || item.status === 'changed';
     const button = (action, label) =>
         `<button class="btn btn-secondary" data-action="${action}" data-id="${item.id}">${label}</button>`;
     return `<div class="files-item">
         <div class="files-heading">
           <b>${escapeHtml(item.name)}</b>
           <span class="files-status files-status-${item.status}"
-                title="${escapeHtml(item.detail || '')}">${STATUS_LABELS[item.status]}${stored}</span>
+                title="${escapeHtml(item.detail || `Last stored ${formatTime(item.stored_at)}`)}">${STATUS_LABELS[item.status]}</span>
         </div>
         <div class="files-path">${escapeHtml(item.path)}</div>
+        ${item.status === 'stored' ? button('files-check-out', 'Check out') : ''}
+        ${onDisk ? button('files-check-in', 'Check in') : ''}
         ${button('files-versions', 'Versions')}
         ${button('files-relink', 'Change path')}
         ${button('files-remove', 'Remove')}
@@ -164,9 +169,19 @@ async function attachFile() {
 async function syncNow() {
     const sync = await syncAttachments();
     reportAttachmentSync(sync);
-    if (sync && sync.results && sync.results.every(r => r.result === 'unchanged')) {
+    const current = ['unchanged', 'checked_in'];
+    if (sync && sync.results && sync.results.every(r => current.includes(r.result))) {
         showMessageLine('Attached files are up to date.', 'notice');
     }
+}
+
+async function checkIn(id) {
+    const item = await change('POST', `/${id}/checkin`);
+    if (item) showMessageLine(`Checked in ${item.name} and removed it from disk.`, 'notice');
+}
+
+async function checkOut(id) {
+    await restore(id, null);
 }
 
 async function changePath(id) {
@@ -178,9 +193,11 @@ async function changePath(id) {
 
 async function removeAttachment(id) {
     const item = panel.items.find(a => a.id === id);
+    const fate = item.status === 'stored'
+        ? 'It is not on disk, so <b>this deletes the only copy</b>.'
+        : 'The file on disk is not touched.';
     const confirmed = await askConfirm('Remove attachment',
-        `Remove <b>${escapeHtml(item.name)}</b> and all its stored versions? ` +
-        'The file on disk is not touched.');
+        `Remove <b>${escapeHtml(item.name)}</b> and all its stored versions? ${fate}`);
     if (!confirmed) return;
     await change('DELETE', `/${id}`);
 }

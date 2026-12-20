@@ -6,15 +6,15 @@ C5 refer to requirements in that document.
 
 ## The idea in brief
 
-You keep editing ordinary files on disk. The database stores each file's path
-and a zipped copy of every changed version. The server reads and writes the
-files itself. The browser only asks it to.
+The database keeps the files, as a zipped copy of every changed version. A
+file is written to disk when you check it out, and removed again when you
+check it in. The server does the reading and writing. The browser only asks
+it to.
 
 ```
-  Browser ── "sync this puzzle's files" ──▶ Server ──▶ reads files on disk
-                                              │
-                                              ▼
-                                        SQLite database
+  Database ── check out ──▶ file on disk ── check in ──▶ Database
+                              │                          (file deleted)
+                              └── sync on open, save, close ──▶ Database
 ```
 
 ## Database
@@ -60,7 +60,7 @@ CREATE INDEX IF NOT EXISTS idx_attachment_versions
 |---|---|
 | `crossword/domain/attachment.py` | `Attachment`: id, name, path |
 | `crossword/domain/attachment_version.py` | `AttachmentVersion`: id, sha256, size, stored_at |
-| `crossword/ports/file_port.py` | `FilePort`: resolve a path, read a file, write a file |
+| `crossword/ports/file_port.py` | `FilePort`: resolve a path; read, write and delete a file |
 | `crossword/adapters/local_file_adapter.py` | The real file system version of `FilePort` |
 | `crossword/use_cases/attachment_use_cases.py` | `AttachmentUseCases` |
 | `crossword/http_server/attachment_routes.py` | The routes below |
@@ -83,19 +83,21 @@ Every method takes `user_id` and the saved puzzle's name. A name starting with
 |---|---|
 | `attach(user_id, puzzle, path)` | Check the path and size, create the attachment and its first version |
 | `list_attachments(user_id, puzzle)` | Return each attachment with its status. Changes nothing |
-| `sync(user_id, puzzle)` | Store a new version of each file that changed. Return what happened to each |
-| `relink(user_id, puzzle, id, path)` | Set the new path and name, then sync that file |
+| `sync(user_id, puzzle)` | Store a new version of each checked-out file that changed. Return what happened to each |
+| `check_in(user_id, puzzle, id)` | Store the file, then delete it from disk |
+| `relink(user_id, puzzle, id, path)` | Set the new path and name, then sync that file if it is there |
 | `remove(user_id, puzzle, id)` | Delete the attachment and its versions |
 | `list_versions(user_id, puzzle, id)` | Newest first |
-| `restore(user_id, puzzle, id, version_id, path, overwrite)` | Write a version to disk |
+| `restore(user_id, puzzle, id, version_id, path, overwrite)` | Write a version to disk. With no version, the latest: this is check out |
 | `copy_links(user_id, source, target)` | Give `target` the same links, each with its latest version |
 
 ### How sync works
 
 For each attachment:
 
-1. Read the file. If it cannot be read, or is over 5 MB, report that and go on
-   to the next one (S6).
+1. If there is no file at the path, it is checked in; do nothing. If there is
+   one but it cannot be read, or is over 5 MB, report that and go on to the
+   next one (S6).
 2. Compute its SHA-256.
 3. If it differs from the latest version's, zip it and store a new version.
 
@@ -109,7 +111,17 @@ A sync can catch a file while an editor is still writing it. That may store a
 partial version. The next sync stores the complete one, and nothing is lost
 because all versions are kept.
 
-### How restore works
+### How check in works
+
+1. Read the file, and store a new version if it differs from the latest.
+2. Unzip the latest stored version and compare it with what was read.
+3. Read the file again, in case an editor saved it meanwhile.
+4. Only if all three match, delete the file. Otherwise report it and leave the
+   file alone.
+
+If the path is a link, the link is deleted and not the file it leads to.
+
+### How check out and restore work
 
 1. Unzip the version.
 2. If the target file exists and differs, and `overwrite` is false, write
@@ -128,11 +140,12 @@ All under `/api/puzzles/{name}/attachments`.
 |---|---|---|
 | `GET /` | | The attachments and their status |
 | `POST /` | `{path}` | The new attachment |
-| `POST /sync` | | Per file: stored, unchanged or missing |
+| `POST /sync` | | Per file: stored, unchanged, checked in or unreadable |
+| `POST /{id}/checkin` | | The updated attachment |
 | `PUT /{id}/path` | `{path}` | The updated attachment |
 | `DELETE /{id}` | | |
 | `GET /{id}/versions` | | The versions, without their contents |
-| `POST /{id}/restore` | `{version_id, path?, overwrite?}` | Done, or confirmation needed |
+| `POST /{id}/restore` | `{version_id?, path?, overwrite?}` | Done, or confirmation needed |
 
 Errors use the existing `{"error": "..."}` form: 404 for an unknown puzzle,
 attachment or version, 409 for a duplicate name, 400 for a refused path or
@@ -172,19 +185,20 @@ A **Files** tab joins the right-hand sidebar in both Grid mode and Puzzle mode.
 ┌ Word │ Clues │ Files ──────────────────────┐
 │ [Attach file…]                [Sync now]   │
 │                                            │
-│ theme-ideas.txt          Up to date        │
+│ theme-ideas.txt          Checked out       │
 │   ~/Desktop/theme-ideas.txt                │
-│   [Versions] [Change path] [Remove]        │
+│   [Check in] [Versions] [Change path] […]  │
 │                                            │
-│ notes.txt                File missing      │
+│ notes.txt                Stored            │
 │   ~/Desktop/notes.txt                      │
-│   [Versions] [Change path] [Remove]        │
+│   [Check out] [Versions] [Change path] […] │
 └────────────────────────────────────────────┘
 ```
 
 - **Attach file…** and **Change path** ask for a path with `askText`.
 - **Versions** lists date and size, each with **Restore** and **Restore to…**.
-- **Remove** asks with `askConfirm`.
+- **Remove** asks with `askConfirm`, and warns when it would delete the only
+  copy (C2).
 - For a puzzle with no name yet, the tab says to save it first.
 - The delete-puzzle confirmation adds that its attachments will be deleted too
   (C3).
@@ -197,7 +211,8 @@ the rest of the app.
 **The problem.** [main.py](../../crossword/http_server/main.py) currently lets
 any web site call the API (`allow_origins=["*"]`). While the server runs, a
 page you visit in your browser could send requests to it. With attachments,
-such a page could make the server copy one of your files over another.
+such a page could make the server copy one of your files over another, or
+check files in and so remove them from disk.
 
 **The protections:**
 
@@ -220,15 +235,16 @@ Tightening that is worth doing, but is a separate change.
 All with pytest.
 
 - **Use cases:** a fake `FilePort` and an in-memory database. Cover unchanged,
-  changed, missing and oversized files, restore with and without overwrite, and
-  `copy_links`.
+  changed, absent and oversized files, check in (including a file that changes
+  part way), restore with and without overwrite, and `copy_links`.
 - **SQLite adapter:** the cascades, the unique name, and
   `add_version_if_changed`.
 - **File adapter:** real temporary folders. Cover the home folder, hidden path
   and symbolic link rules.
 - **Routes:** status codes, and refusal of a foreign `Origin`.
 - **Browser:** attach a file, change it, Save with no puzzle edits, and check
-  that a second version appears.
+  that a second version appears. Check a file in, reopen the puzzle and check it
+  out.
 
 ## Build order
 

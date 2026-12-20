@@ -93,6 +93,7 @@ class AttachmentPathBody(BaseModel):
 
 class RestoreAttachmentBody(BaseModel):
     """POST /api/puzzles/{name}/attachments/{id}/restore"""
-    version_id: int
+    # None means the latest version
+    version_id: int | None = None
     path: str | None = None
     overwrite: bool = False
