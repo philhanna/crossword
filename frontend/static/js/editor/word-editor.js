@@ -528,7 +528,15 @@ async function doWordDefinitions() {
 </div>`;
         }).join('');
 
-        bodyEl.innerHTML = entriesHtml || '<p>No definitions found.</p>';
+        const failedHtml = data.definitions_failed ? '<p>Error fetching definitions.</p>' : '';
+        const s = data.summary;
+        const summaryHtml = s ? `<div style="margin-top:8px">
+  <b>Wikipedia: ${escapeHtml(s.title)}</b>
+  <p style="margin:4px 0">${escapeHtml(s.text)}</p>
+  <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Read more</a>
+</div>` : '';
+
+        bodyEl.innerHTML = (failedHtml + entriesHtml + summaryHtml) || '<p>No definitions found.</p>';
     } catch (e) {
         bodyEl.innerHTML = e instanceof ApiError
             ? `<p>${escapeHtml(e.message)}</p>`

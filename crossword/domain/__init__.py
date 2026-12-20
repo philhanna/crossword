@@ -14,3 +14,4 @@ from .grid_generator import GridGenerator
 from .attachment import Attachment
 from .attachment_version import AttachmentVersion
 from .definition import PartOfSpeech, Definition, LexicalEntry, WordResult
+from .article_summary import ArticleSummary

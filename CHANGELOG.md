@@ -6,6 +6,16 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+### Added
+
+- Word definitions now include a Wikipedia summary and link. The
+  `wikipedia_summary` setting turns this on (default) or off
+
+### Fixed
+
+- The Wiktionary lookup tries several capitalizations, so names such as Yoda
+  and Obama are found
+
 ## [6.8.0] - 2026-12-19
 
 ### Added

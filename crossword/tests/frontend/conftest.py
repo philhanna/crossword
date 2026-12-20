@@ -48,6 +48,7 @@ def _server_env(tmp_path_factory):
         "message_line_timeout_ms": 3000,
         "theme_color": "",
         "definition_provider": "wiktionary",
+        "wikipedia_summary": "off",
     }
 
     # PUT /api/settings writes the user's config file; point it somewhere safe.

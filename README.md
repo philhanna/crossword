@@ -85,6 +85,7 @@ Create the grid and fill the puzzle in one editor, switching modes as needed.
 - Clicking a cell in Grid mode toggles it black/white. The grid is kept symmetric automatically.
 - Click a cell or clue to select a word.
 - The word editor panel offers **Suggest** (word suggestions), **Constraints** (pattern matching), and **Show definitions**.
+- Definitions include a Wikipedia summary when there is a matching article; set `wikipedia_summary` to `off` to hide it.
 - The statistics panel is shared across both modes.
 - The top app bar shows the current puzzle and updates immediately after **Save as**.
 - If `theme_color` is set in config, the app derives the app bar, primary accent, and sidebar colors from that base color.

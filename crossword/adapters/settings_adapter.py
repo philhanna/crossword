@@ -15,6 +15,7 @@ SETTINGS_KEYS = [
     'author_address',
     'author_email',
     'definition_provider',
+    'wikipedia_summary',
 ]
 
 # Keys read once at startup, so a new value only takes effect on restart. The
@@ -23,7 +24,7 @@ SETTINGS_KEYS = [
 # carry the old value until the server is restarted.
 _RESTART_REQUIRED_KEYS = {
     'host', 'port', 'log_level', 'dbfile', 'xdfile', 'word_file', 'min_word_score', 'theme_color',
-    'definition_provider',
+    'definition_provider', 'wikipedia_summary',
     'author_name', 'author_address', 'author_email',
 }
 
@@ -44,7 +45,14 @@ def _load():
 
 def get_settings():
     loaded = _load()
-    return {k: str(loaded[k]) if k in loaded else '' for k in SETTINGS_KEYS}
+    return {k: _to_text(loaded[k]) if k in loaded else '' for k in SETTINGS_KEYS}
+
+
+def _to_text(value):
+    """A setting as text. YAML loads an unquoted on/off as a boolean."""
+    if isinstance(value, bool):
+        return 'on' if value else 'off'
+    return str(value)
 
 
 def put_settings(new_values):
@@ -58,7 +66,7 @@ def put_settings(new_values):
         if k not in new_values:
             continue
         v = new_values[k]
-        old = str(current.get(k, ''))
+        old = _to_text(current.get(k, ''))
         if v != old and k in _RESTART_REQUIRED_KEYS:
             restart_required = True
         if v == '':

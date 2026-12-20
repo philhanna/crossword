@@ -15,6 +15,7 @@ from .persistence_port import (
 from .word_list_port import WordListPort
 from .export_port import ExportPort, ExportError
 from .definition_port import DefinitionProviderPort, DefinitionNotFound
+from .summary_provider_port import SummaryProviderPort
 from .import_port import ImportPort, PuzzleImportError
 from .grid_generator_port import GridGeneratorPort
 from .file_port import FilePort, FileUnavailableError, PathNotAllowedError
@@ -29,6 +30,7 @@ __all__ = [
     "ExportError",
     "DefinitionProviderPort",
     "DefinitionNotFound",
+    "SummaryProviderPort",
     "ImportPort",
     "PuzzleImportError",
     "GridGeneratorPort",

@@ -121,6 +121,19 @@ const SETTINGS_SCHEMA = [
     ],
   },
   {
+    key: 'wikipedia_summary',
+    title: 'wikipedia_summary',
+    desc: 'Whether to show a Wikipedia summary with the word definitions',
+    fields: [
+      {
+        key: 'wikipedia_summary',
+        label: 'Value',
+        type: 'select',
+        choices: ['on', 'off'],
+      },
+    ],
+  },
+  {
     key: 'author',
     title: 'Author',
     desc: 'NYTimes submission: author info printed on the grid page',

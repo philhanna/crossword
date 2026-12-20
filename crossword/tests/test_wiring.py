@@ -162,6 +162,13 @@ class TestDefinitionProviderWiring:
         app = make_app({**base_config, "definition_provider": "wiktionary"})
         assert isinstance(app.definition_uc.definition_port, WiktionaryAPIDefinition)
 
+    @pytest.mark.parametrize("value, enabled", [
+        ("on", True), (True, True), ("off", False), (False, False),
+    ])
+    def test_wikipedia_summary_setting(self, base_config, value, enabled):
+        app = make_app({**base_config, "wikipedia_summary": value})
+        assert (app.definition_uc.summary_port is not None) == enabled
+
     def test_rejects_unknown_provider(self, base_config):
         with pytest.raises(ValueError, match="definition_provider"):
             make_app({**base_config, "definition_provider": "bogus"})

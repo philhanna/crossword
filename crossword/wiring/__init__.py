@@ -25,6 +25,7 @@ from crossword.adapters.xd_export_adapter import XdExportAdapter
 from crossword.adapters.ipuz_export_adapter import IpuzExportAdapter
 from crossword.adapters.dictionary_api_definition_adapter import DictionaryAPIDefinition
 from crossword.adapters.wiktionary_api_definition_adapter import WiktionaryAPIDefinition
+from crossword.adapters.wikipedia_api_summary_adapter import WikipediaAPISummary
 from crossword.adapters.flat_file_word_list_adapter import FlatFileWordListAdapter
 from crossword.adapters.sqlite_persistence_adapter import SQLitePersistenceAdapter
 from crossword.adapters.local_file_adapter import LocalFileAdapter
@@ -170,7 +171,8 @@ def make_app(config=None):
             f"Unknown config['definition_provider'] {definition_provider!r}; "
             f"must be one of {sorted(DEFINITION_PROVIDERS)}"
         )
-    definition_uc = DefinitionUseCases(definition_provider_cls())
+    summary_port = WikipediaAPISummary() if _is_on(config, "wikipedia_summary") else None
+    definition_uc = DefinitionUseCases(definition_provider_cls(), summary_port)
 
     # ========================================================================
     # Assemble Container
@@ -179,6 +181,11 @@ def make_app(config=None):
     return AppContainer(puzzle_uc, word_uc, export_uc, import_uc,
                         definition_uc=definition_uc, config=config, compare_uc=compare_uc,
                         attachment_uc=attachment_uc)
+
+
+def _is_on(config, key):
+    """True unless the config value is "off"; an unquoted off in YAML loads as False."""
+    return config.get(key, "on") not in (False, "off")
 
 
 def _min_word_score(config):
