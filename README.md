@@ -17,7 +17,7 @@ A web-based application for creating and editing crossword puzzles.
 
 - Python 3.10 or greater
 - git
-- PyYAML and requests (`pip install pyyaml requests`)
+- The Python packages listed in [`pyproject.toml`](pyproject.toml), installed with `pip install -e .`
 
 ## Setup
 
@@ -27,7 +27,8 @@ See installation and setup instructions at
 For a quick local sample setup, copy [`samples/config.yaml`](samples/config.yaml)
 to your user config location:
 
-- Linux/macOS: `~/.config/crossword/config.yaml`
+- Linux: `~/.config/crossword/config.yaml`
+- macOS: `~/Library/Application Support/crossword/config.yaml`
 - Windows: `%APPDATA%\crossword\config.yaml`
 
 The sample config is prewired to the bundled sample files:
@@ -71,8 +72,13 @@ reopened.
 ### Merged editor
 Create the grid and fill the puzzle in one editor, switching modes as needed.
 
-- **Grid mode:** edit black cells, rotate the grid, inspect stats, and use mode-local undo/redo.
+- **Grid mode:** edit black cells, rotate the grid, generate a random grid, inspect stats, and use mode-local undo/redo.
 - **Puzzle mode:** fill answers and clues, set the title, inspect stats, and use mode-local undo/redo.
+- **Autofill** (Puzzle mode) fills the incomplete words from the word list, either across the whole puzzle or in an area you drag out on the grid.
+- **Fill order** (Puzzle mode) ranks the words that are good candidates to fill next.
+- **Permute** (Puzzle mode) swaps two locked words of the same direction and length: drag one onto the other.
+- Shift-click a white square in Puzzle mode to circle it.
+- The **Files** tab attaches files to a saved puzzle. They are kept in the database with their earlier versions, and can be checked out to disk and checked back in. Files must be inside your home folder and not hidden.
 - New puzzles are created without a name; you are prompted for a name only when you first save.
 - New puzzles begin in Grid mode.
 - Existing puzzles reopen in the last mode used for that puzzle.
@@ -110,7 +116,7 @@ Available from anywhere via the **Export** menu:
 | Solution PDF (.pdf) | Filled-in grid plus clue list for answer-key printing |
 
 ### Working copy pattern
-All edits target an invisible working copy (`__wc__<uuid>`). Choosing **Save** commits
+All edits target an invisible working copy (`__wc__<name>__<uuid8>`). Choosing **Save** commits
 the working copy back to the named puzzle. Choosing **Close** without saving
 discards it. This means every keystroke is auto-persisted without overwriting the
 last saved version until you explicitly save.
@@ -122,9 +128,9 @@ The backend follows a **Hexagonal (Ports & Adapters)** design:
 | Layer | Modules |
 |-------|---------|
 | Domain | `grid`, `puzzle`, `word` — pure Python, no framework deps |
-| Ports | `persistence`, `word_list`, `export`, `import`, `definition`, `grid_generator` |
-| Adapters | `sqlite_persistence`, `flat_file_word_list`, `random_grid_generator`, `settings`, one export adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd, NYTimes PDF, solver PDF, solved PDF), one import adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd), and two definition providers (Dictionary API, Wiktionary) |
-| Use Cases | `PuzzleUseCases`, `WordUseCases`, `ExportUseCases`, `ImportUseCases`, `CompareUseCases`, `DefinitionUseCases` |
+| Ports | `persistence`, `word_list`, `export`, `import`, `definition`, `grid_generator`, `file` |
+| Adapters | `sqlite_persistence`, `flat_file_word_list`, `local_file`, `random_grid_generator`, `xd_grid_generator`, `settings`, one export adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd, NYTimes PDF, solver PDF, solved PDF; the last two share `clue_sheet_pdf`), one import adapter per format (Across Lite text and binary, Crossword Compiler XML, ipuz, xd), and two definition providers (Dictionary API, Wiktionary) |
+| Use Cases | `PuzzleUseCases`, `WordUseCases`, `ExportUseCases`, `ImportUseCases`, `CompareUseCases`, `DefinitionUseCases`, `AutofillUseCases`, `AttachmentUseCases` |
 | HTTP Server | FastAPI app served by uvicorn, wired in `crossword/wiring/` |
 | Frontend | Single `index.html` + six stylesheets in `static/css/` + plain-JavaScript ES modules in `static/js/` (`core/`, `ui/`, `dashboard/`, `editor/`, `puzzle-file/`, `settings/`, `svg/`), started by `main.js`; no build step |
 
@@ -154,6 +160,7 @@ browser; see [docs/dev/frontend.md](docs/dev/frontend.md#tests).
 | `tools/user/compare_puzzles.py` | Compare two puzzles (database names, saved versions as `NAME@N`, or import files) and print the lines that differ; `--history NAME` lists a puzzle's versions |
 | `tools/user/get_theme_words.py` | Print a puzzle's theme (locked) words with their lengths and clues |
 | `tools/user/xd_to_solution_pdf.py` | Make a solution PDF (filled grid and clues) from an `.xd` file, without using the database |
+| `tools/user/search_puzzles.py` | Search every puzzle's words and clues with a regular expression |
 | `tools/user/grid_generator.py` | Generate a random valid grid and print it to stdout |
 
 The old command-line export and import scripts were removed; use the **Import** and

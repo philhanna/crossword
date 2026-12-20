@@ -9,12 +9,14 @@ HTTP routes that call into these use cases.
 
 | Class | File | Injected ports |
 |---|---|---|
-| [PuzzleUseCases](#puzzleusecases) | `puzzle_use_cases.py` | `PersistencePort`, optionally `word_uc` (`WordUseCases`), `grid_generator` |
+| [PuzzleUseCases](#puzzleusecases) | `puzzle_use_cases.py` | `PersistencePort`, optionally `word_uc` (`WordUseCases`), `grid_generator`, `autofill_uc` (`AutofillUseCases`) |
 | [WordUseCases](#wordusecases) | `word_use_cases.py` | `WordListPort` |
 | [ExportUseCases](#exportusecases) | `export_use_cases.py` | `PersistencePort` + one export adapter per format |
 | [ImportUseCases](#importusecases) | `import_use_cases.py` | `PersistencePort` + one import adapter per format |
 | [CompareUseCases](#compareusecases) | `compare_use_cases.py` | `PersistencePort`, `ImportUseCases` |
 | [DefinitionUseCases](#definitionusecases) | `definition_use_cases.py` | `DefinitionProviderPort` |
+| [AutofillUseCases](#autofillusecases) | `autofill_use_cases.py` | `WordListPort` |
+| [AttachmentUseCases](#attachmentusecases) | `attachment_use_cases.py` | `PersistencePort`, `FilePort` |
 
 Every method below takes `user_id` as its first argument (persistence and
 ownership are scoped per user) unless noted otherwise.
@@ -40,7 +42,7 @@ and dashboard/preview/stats queries.
 | `switch_to_grid_mode(name)` | `Puzzle` | Enter Grid mode; resets Grid-mode undo/redo. |
 | `switch_to_puzzle_mode(name)` | `Puzzle` | Enter Puzzle mode; resets Puzzle-mode undo/redo. |
 | `toggle_black_cell(name, r, c)` | `Puzzle` | Toggle a black cell in the grid. |
-| `rotate_grid(name)` | `Puzzle` | Rotate the grid 180°. |
+| `rotate_grid(name)` | `Puzzle` | Rotate the grid 90° counterclockwise. |
 | `generate_grid(name, spec=None)` | `Puzzle` | Generate a random valid symmetric grid via `grid_generator`. |
 | `undo_grid(name)` | `Puzzle` | Undo the last Grid-mode operation. |
 | `redo_grid(name)` | `Puzzle` | Redo the last undone Grid-mode operation. |
@@ -64,17 +66,20 @@ and dashboard/preview/stats queries.
 Files linked to a puzzle, with every changed version kept — see
 [puzzle_attachments_design.md](puzzle_attachments_design.md).
 
-| Method | What it does |
-|---|---|
-| `attach` | Link a file and store its first version |
-| `list_attachments` | Each attachment with its status |
-| `sync` | Store a new version of each changed file |
-| `check_in` | Store a file, then delete it from disk |
-| `relink` | Point an attachment at another path |
-| `remove` | Delete an attachment and its versions |
-| `list_versions` | Newest first |
-| `restore` | Write a version to disk (the latest is "check out"), asking before overwriting |
-| `copy_links` | Give a new puzzle the same links (Save As) |
+Every method needs a saved puzzle (not a working copy), except `copy_links`,
+which does not check.
+
+| Method | Returns | Description |
+|---|---|---|
+| `attach(puzzle, path)` | `dict` | Link a file and store its first version. |
+| `list_attachments(puzzle)` | `list[dict]` | Each attachment with its status (`stored`, `checked_out`, `changed` or `unreadable`). Stores nothing. |
+| `sync(puzzle)` | `list[dict]` | Store a new version of each changed file and report on each one. |
+| `check_in(puzzle, attachment_id)` | `dict` | Store a file, then delete it from disk. |
+| `relink(puzzle, attachment_id, path)` | `dict` | Point an attachment at another path, keeping its versions. |
+| `remove(puzzle, attachment_id)` | `None` | Delete an attachment and its versions; the file is left alone. |
+| `list_versions(puzzle, attachment_id)` | `list[dict]` | An attachment's versions, newest first. |
+| `restore(puzzle, attachment_id, version_id=None, path=None, overwrite=False)` | `dict` | Write a version to disk (the latest is "check out"). If that would replace different contents and `overwrite` is false, writes nothing and returns `needs_confirm`. |
+| `copy_links(source, target)` | `None` | Give a new puzzle the same links (Save As). |
 
 ## WordUseCases
 
@@ -83,7 +88,7 @@ analysis. Not user-scoped — the dictionary is shared.
 
 | Method | Returns | Description |
 |---|---|---|
-| `get_suggestions(pattern, exclude_words=None, length=None)` | `list[str]` | Words matching a `?`/regex pattern, excluding duplicates/near-duplicates of `exclude_words`. |
+| `get_suggestions(pattern, exclude_words=None, length=None, min_score=None)` | `list[str]` | Words matching a `?`/regex pattern, excluding duplicates/near-duplicates of `exclude_words`. `min_score` works as in `get_ranked_suggestions`. |
 | `get_all_words()` | `list[str]` | Every word in the dictionary. |
 | `get_word_constraints(word, input_pattern=None, cache=None)` | `dict` | Per-position letter constraints for a word, derived from what its crossing words allow. |
 | `get_ranked_suggestions(word, input_pattern=None, min_score=None)` | `list[dict]` | Candidates for a word's slot, best first (`[{word, score, quality}, ...]`). `quality` is the word's score in the word list (`None` if it has none, counted as 50 when sorting) and breaks ties; `score` is the crossing-viability score and is compared first. `min_score` leaves out scored words below it (default: the `min_word_score` setting). See [word_scores.md](word_scores.md). |
@@ -128,6 +133,7 @@ Compares two puzzles of the same size and black squares. Design:
 | Method | Returns | Description |
 |---|---|---|
 | `compare_puzzles(first, second)` | `list[str]` | Only the changed lines (`-` first puzzle, `+` second, each `-` line immediately followed by its `+` line; no context or headers) for the title, Across words/clues and Down words/clues. `first` and `second` are `PuzzleSource` values (database name, optionally `NAME@N` for a saved version, or import file). Raises `PuzzleCompareError` if a puzzle can't be loaded, or the sizes or black squares differ. |
+| `puzzle_lines(puzzle)` | `list[str]` | Static; takes no `user_id`. The text that gets compared: title, then Across words, then Down words. |
 | `list_versions(name)` | `list[dict]` | The saved versions of a database puzzle that kept a content snapshot, oldest first, as `{number, back, id, state, comment, changed_at}`. `number` counts from 1; `back` is 0 for the newest, -1 for the one before. Raises `PuzzleCompareError` if the puzzle isn't found. |
 
 ## DefinitionUseCases
@@ -138,3 +144,14 @@ definition lookup, separate from `WordListPort`'s pattern matching).
 | Method | Returns | Description |
 |---|---|---|
 | `lookup(word)` | `dict` | Definitions grouped by part of speech: `{word, entries: [{part_of_speech, definitions: [{text, example}]}]}`. Raises `DefinitionNotFound` if the word isn't found. |
+
+## AutofillUseCases
+
+Fills a puzzle's incomplete words from the word list. Not user-scoped: it works
+on a `Puzzle` already in memory. `PuzzleUseCases.autofill` calls it and saves
+the result. Design: [autofill.md](autofill.md) and
+[autofill_area.md](autofill_area.md).
+
+| Method | Returns | Description |
+|---|---|---|
+| `autofill(puzzle, time_limit=DEFAULT_TIME_LIMIT, seed=None, area=None)` | `AutofillResult` | Search for a fill of every incomplete word, or only those with a blank square inside `area`. Does not save. On failure the result carries a readable `message`. |

@@ -61,6 +61,7 @@ frontend/
       clues-panel.js         the clue list and editing a clue in place
       stats-panel.js         the Stats panel
       fill-order-panel.js    the Fill order panel
+      attachments-panel.js   the Files tab: files attached to the puzzle
     puzzle-file/
       lifecycle.js           new, open, save, save as, rename, close, delete
       import.js              the Import menu
@@ -190,6 +191,7 @@ Other modules go through the functions it exports.
 | Click timing | `editor/grid-clicks.js` | (private) |
 | Whether Permute is on, the drag under way | `editor/word-drag.js` | `isPermuteOn()`, `stopPermute()` |
 | Area-fill mode, its rectangle and drag | `editor/area-fill.js` | `isAreaFillOn()`, `stopAreaFill()` |
+| Attachment list, the versions showing | `editor/attachments-panel.js` | `forgetAttachments()` |
 | Suggestions and their page | `editor/word-editor.js` | (private) |
 | Chooser contents and page | `ui/chooser.js` | (private) |
 | Message timeout and timer | `ui/message-line.js` | `messageLineTimeout()`, `setMessageLineTimeout()` |
@@ -298,8 +300,8 @@ be cached.
 
 ### Add a side panel
 
-The sidebar in Puzzle mode shows one of the Clues, Word, Stats and Fill
-order panels. Grid mode shows the Grid or Stats panel.
+The sidebar in Puzzle mode shows one of the Clues, Word, Stats, Fill order
+and Files panels. Grid mode shows the Grid, Stats or Files panel.
 
 1. Make a module in `editor/`, say `editor/notes-panel.js`, with:
    - a function that returns the panel's HTML from data it is given or keeps
