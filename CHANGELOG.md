@@ -4,10 +4,20 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
-## [Unreleased]
+## [6.11.0] - 2026-12-20
+
+### Added
+
+- Save and Save As show what has changed since the last saved version, above
+  the "What changed?" field
+
+### Changed
+
+- The default autofill time limit is now 15 seconds
 
 ### Fixed
 
+- A version restored from history can be saved without editing it first
 - Suggest no longer reports "No matches found" when every word that fits is
   scored below `min_word_score`; those words are now listed (#253)
 
@@ -572,6 +582,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.11.0]: https://github.com/philhanna/crossword/compare/6.10.0...6.11.0
 [6.10.0]: https://github.com/philhanna/crossword/compare/6.9.2...6.10.0
 [6.9.2]: https://github.com/philhanna/crossword/compare/6.9.1...6.9.2
 [6.9.1]: https://github.com/philhanna/crossword/compare/6.9.0...6.9.1
