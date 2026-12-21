@@ -141,6 +141,9 @@ export async function _openPuzzleInEditor(name) {
 
 export async function _openWorkingCopyInEditor(name, wn) {
     const puzzleData = await apiFetch('GET', `/api/puzzles/${encodeURIComponent(wn)}`);
+    // Unsaved changes are measured against the saved puzzle, which a working
+    // copy restored from history already differs from
+    const saved = await apiFetch('GET', `/api/puzzles/${encodeURIComponent(name)}`);
     let stateInfo = null;
     try {
         stateInfo = await apiFetch('GET', `/api/puzzles/${encodeURIComponent(name)}/state`);
@@ -150,7 +153,7 @@ export async function _openWorkingCopyInEditor(name, wn) {
     AppState.puzzleOriginalName = name;
     AppState.puzzleWorkingName = wn;
     AppState.puzzleData        = puzzleData;
-    AppState.puzzleSavedHash   = _hash(puzzleData.puzzle);
+    AppState.puzzleSavedHash   = _hash(saved.puzzle);
     resetEditor();
     showView('editor');
     reportAttachmentSync(await syncAttachments());
@@ -165,12 +168,16 @@ async function do_puzzle_save() {
     const name = AppState.puzzleName;
     if (!name) { do_puzzle_save_as(); return; }
 
+    // Commit any word still being edited, so it is saved and shows in the diff
+    if (!await _settleBeforeSavePrompt()) return;
+
     // Attached files can have changed even when the puzzle has not
     const sync = await syncAttachments();
     const isDirty = AppState.puzzleSavedHash !== null &&
         _hash(AppState.puzzleData.puzzle) !== AppState.puzzleSavedHash;
     if (!isDirty) { reportAttachmentSync(sync); return; }
-    const comment = await askText('Save puzzle', 'What changed?');
+    const prompt = await _changesHtml(wn, name);
+    const comment = await askText('Save puzzle', 'What changed?', '', { prompt });
     if (comment === null) return;
     await _doPuzzleSave(wn, name, comment);
     reportAttachmentSync(sync, { onlyProblems: true });
@@ -178,7 +185,6 @@ async function do_puzzle_save() {
 
 async function _doPuzzleSave(wn, name, comment) {
     try {
-        await _settlePuzzleEditingBeforeSave();
         await apiFetch('POST',
             `/api/puzzles/${encodeURIComponent(wn)}/copy`, { new_name: name, comment });
         AppState.puzzleSavedHash = _hash(AppState.puzzleData.puzzle);
@@ -187,17 +193,45 @@ async function _doPuzzleSave(wn, name, comment) {
     } catch (e) { showRequestError('Error saving puzzle', e); }
 }
 
+// Resolves false (after telling the user why) if the pending edit can't be kept
+async function _settleBeforeSavePrompt() {
+    try {
+        await _settlePuzzleEditingBeforeSave();
+        return true;
+    } catch (e) {
+        showRequestError('Error saving puzzle', e);
+        return false;
+    }
+}
+
+// The diff against the saved puzzle, as HTML for the save dialog. It is only
+// an aid to writing the comment, so a failure to fetch it doesn't stop a save.
+async function _changesHtml(wn, name) {
+    let changes;
+    try {
+        ({ changes } = await apiFetch('GET',
+            `/api/puzzles/${encodeURIComponent(wn)}/changes?against=${encodeURIComponent(name)}`));
+    } catch (e) { return ''; }
+    if (!changes.length) return 'No differences from the saved version.';
+    const lines = changes.map(line =>
+        `<div class="${line.startsWith('-') ? 'diff-old' : 'diff-new'}">${escapeHtml(line)}</div>`);
+    return `<div class="diff-view">${lines.join('')}</div>`;
+}
+
 async function do_puzzle_save_as() {
+    if (!await _settleBeforeSavePrompt()) return;
+    const prompt = AppState.puzzleName
+        ? await _changesHtml(AppState.puzzleWorkingName, AppState.puzzleName)
+        : '';
     const values = await askFields('Save puzzle as', [
         { name: 'newName', label: 'Puzzle name:', value: AppState.puzzleName || '' },
         { name: 'comment', label: 'What changed?', value: '' },
-    ]);
+    ], { prompt });
     if (!values) return;
     const { newName, comment } = values;
     if (!newName) return;
     if (!await validateUserFacingName('puzzle', newName)) return;
     try {
-        await _settlePuzzleEditingBeforeSave();
         if (!await confirmOverwriteIfExists('puzzle', newName)) return;
         const sync = await syncAttachments();
         await _savePuzzleAsName(newName, comment);

@@ -5,6 +5,7 @@ Compare use cases — show the differences between two puzzles.
 Public interface:
   compare_puzzles(user_id, first, second) -> list[str]
   list_versions(user_id, name) -> list[dict]
+  unsaved_changes(user_id, saved_name, working_name) -> list[str]
 """
 
 from crossword import Puzzle
@@ -54,17 +55,8 @@ class CompareUseCases:
         puzzle2 = self._load(user_id, second)
         self._check_same_shape(puzzle1, puzzle2)
 
-        lines1 = self.puzzle_lines(puzzle1)
-        lines2 = self.puzzle_lines(puzzle2)
-
-        # Same size and black squares means the same word numbers, so the two
-        # line lists match up one-to-one. Show each changed pair together.
-        diff = []
-        for old, new in zip(lines1, lines2):
-            if old != new:
-                diff.append(f"-{old}")
-                diff.append(f"+{new}")
-        return diff
+        # Same size and black squares, so every word has a counterpart
+        return self._text_changes(puzzle1, puzzle2)
 
     def list_versions(self, user_id: int, name: str) -> list[dict]:
         """
@@ -98,6 +90,51 @@ class CompareUseCases:
                 "changed_at": h["changed_at"],
             }
             for i, h in enumerate(rows, start=1)
+        ]
+
+    def unsaved_changes(self, user_id: int, saved_name: str, working_name: str) -> list[str]:
+        """
+        Return the changed lines that saving a working copy would make.
+
+        Unlike compare_puzzles, the two grids may differ. Words are matched
+        by direction and starting square, so a word that was only renumbered
+        is not reported.
+
+        Args:
+            user_id: Owner of both puzzles
+            saved_name: The puzzle as last saved
+            working_name: The working copy about to be saved over it
+
+        Returns:
+            Lines starting with '-' (saved version only) or '+' (working copy
+            only): grid size, title, black squares, circles, then words.
+            Empty if nothing differs.
+
+        Raises:
+            PuzzleCompareError: If either puzzle cannot be loaded
+        """
+        old = self._load(user_id, PuzzleSource(PuzzleSource.DB, saved_name))
+        new = self._load(user_id, PuzzleSource(PuzzleSource.DB, working_name))
+
+        # Saving drops these clues, so they are not part of the new version
+        new.clear_clues_of_incomplete_words()
+
+        diff = []
+        if old.n != new.n:
+            diff += [f"-Size: {old.n}x{old.n}", f"+Size: {new.n}x{new.n}"]
+        diff += self._square_changes("Black square", old.black_cells, new.black_cells)
+        diff += self._square_changes("Circle", old.circled_cells, new.circled_cells)
+        diff += self._text_changes(old, new, show_locks=True)
+        return diff
+
+    @staticmethod
+    def _square_changes(label, old_cells, new_cells) -> list[str]:
+        """Lines for the squares that lost or gained a black square or circle."""
+        old_set = {tuple(cell) for cell in old_cells}
+        new_set = {tuple(cell) for cell in new_cells}
+        return [
+            f"{'-' if cell in old_set else '+'}{label} at row {cell[0]} col {cell[1]}"
+            for cell in sorted(old_set ^ new_set)
         ]
 
     def _load(self, user_id, source: PuzzleSource):
@@ -150,15 +187,61 @@ class CompareUseCases:
             raise PuzzleCompareError(f"Black squares differ at {shown}")
 
     @staticmethod
-    def puzzle_lines(puzzle) -> list[str]:
-        """The text compared: title, then Across words, then Down words."""
-        lines = [f"Title: {(puzzle.title or '').strip()}", "Across"]
-        for seq in sorted(puzzle.across_words):
-            lines.append(CompareUseCases._word_line(seq, "A", puzzle.across_words[seq]))
-        lines.append("Down")
-        for seq in sorted(puzzle.down_words):
-            lines.append(CompareUseCases._word_line(seq, "D", puzzle.down_words[seq]))
-        return lines
+    def _text_changes(old, new, show_locks=False) -> list[str]:
+        """
+        Changed lines for the title, then Across words, then Down words.
+
+        show_locks: also report, and mark, locked words
+        """
+        diff = []
+        old_title = (old.title or "").strip()
+        new_title = (new.title or "").strip()
+        if old_title != new_title:
+            diff += [f"-Title: {old_title}", f"+Title: {new_title}"]
+        diff += CompareUseCases._word_changes(
+            old.across_words, new.across_words, "A", show_locks)
+        diff += CompareUseCases._word_changes(
+            old.down_words, new.down_words, "D", show_locks)
+        return diff
+
+    @staticmethod
+    def _word_changes(old_words, new_words, direction, show_locks) -> list[str]:
+        """
+        Changed lines for the words of one direction, matched by starting
+        square. Each '-' line is immediately followed by its '+' line.
+        """
+
+        def by_start(words):
+            result = {}
+            for seq, word in words.items():
+                text = word.get_text()
+                clue = (word.get_clue() or "").strip()
+                locked = show_locks and word.is_locked()
+                line = CompareUseCases._word_line(seq, direction, word)
+                if locked:
+                    line += "  [locked]"
+                blank = not text.strip() and not clue and not locked
+                start = tuple(next(iter(word.cell_iterator())))
+                result[start] = ((text, clue, locked), blank, line)
+            return result
+
+        old_by_start = by_start(old_words)
+        new_by_start = by_start(new_words)
+        missing = (None, True, None)
+
+        diff = []
+        for start in sorted(old_by_start.keys() | new_by_start.keys()):
+            old_content, old_blank, old_line = old_by_start.get(start, missing)
+            new_content, new_blank, new_line = new_by_start.get(start, missing)
+
+            # Empty slots that come and go with grid edits are only noise
+            if old_content == new_content or (old_blank and new_blank):
+                continue
+            if old_line:
+                diff.append(f"-{old_line}")
+            if new_line:
+                diff.append(f"+{new_line}")
+        return diff
 
     @staticmethod
     def _word_line(seq, direction, word) -> str:

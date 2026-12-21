@@ -2,7 +2,9 @@
 
 from playwright.sync_api import expect
 
-from crossword.tests.frontend.helpers import expect_editor_name, open_from_dashboard
+from crossword.tests.frontend.helpers import (
+    answer_input_box, expect_editor_name, expect_message, menu, open_from_dashboard,
+)
 
 
 def seed(api, page):
@@ -134,6 +136,14 @@ def test_restore_from_history(app_page, api):
     page.locator("#mb-ok").click()
     expect_editor_name(page, "five")
     expect(page.locator(".clue-answer").first).to_have_text("AAAAA")
+
+    # The restored version differs from the saved one, so it can be saved as is
+    expect(page.locator(".save-status")).to_have_text("● Unsaved")
+    menu(page, "Puzzle", "#menu-puzzle-save")
+    expect(page.locator(".diff-new", has_text="1A AAAAA")).to_be_visible()
+    answer_input_box(page, "Back to the first version")
+    expect_message(page, "Puzzle five saved.")
+    assert api.call("GET", "/api/puzzles/five")["puzzle"]["words"][0]["answer"] == "AAAAA"
 
 
 def test_clicking_state_dialog_backdrop_cancels(app_page, api):

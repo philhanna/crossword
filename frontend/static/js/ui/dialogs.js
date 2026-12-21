@@ -62,7 +62,8 @@ let inputBoxDone = null;
 let collectValues = null;
 
 // Ask for one line of text. Resolves to what was typed, or null on Cancel.
-export function askText(title, label, value = '', { required = true } = {}) {
+// prompt is optional HTML shown above the field.
+export function askText(title, label, value = '', { required = true, prompt = '' } = {}) {
     const fieldsHtml = `
       <div class="form-field">
         <label id="ib-label" class="form-label">${label}</label>
@@ -72,12 +73,12 @@ export function askText(title, label, value = '', { required = true } = {}) {
         const input = document.getElementById('ib-input');
         input.value = value;
         return () => input.value;
-    });
+    }, prompt);
 }
 
 // Ask for several fields at once: fields is [{ name, label, value?, required? }].
 // Resolves to { name: value, ... }, or null on Cancel.
-export function askFields(title, fields) {
+export function askFields(title, fields, { prompt = '' } = {}) {
     const fieldsHtml = fields.map((field, idx) => `
       <div class="form-field">
         <label class="form-label" for="ib-input-${idx}">${field.label}</label>
@@ -90,15 +91,16 @@ export function askFields(title, fields) {
             values[field.name] = document.getElementById(`ib-input-${idx}`).value;
         });
         return values;
-    });
+    }, prompt);
 }
 
 // Show the input box with the given fields. setUp fills them in once they
 // are on the page and returns the function that reads them back on OK.
-function openInputBox(title, fieldsHtml, setUp) {
+function openInputBox(title, fieldsHtml, setUp, prompt) {
     closeInputBox(false);  // settle any box this one replaces
     document.getElementById('ib-title').innerHTML = title;
-    document.getElementById('ib-prompt').innerHTML = '';
+    document.getElementById('ib-prompt').innerHTML = prompt;
+    document.querySelector('#ib .dialog-card').classList.toggle('dialog-wide', !!prompt);
     document.getElementById('ib-fields').innerHTML = fieldsHtml;
     collectValues = setUp();
     showElement('ib');

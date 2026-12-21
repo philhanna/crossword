@@ -115,12 +115,11 @@ def test_locks_are_ignored(uc, puzzles):
     assert uc.compare_puzzles(1, db("a"), db("b")) == []
 
 
-def test_blank_squares_shown_as_dots_and_missing_clue_blank(puzzles):
-    grid = Grid(5)
-    puzzle = Puzzle(grid)
-    puzzle.enter_puzzle_mode()
-    lines = CompareUseCases.puzzle_lines(puzzle)
-    assert lines[2] == "1A ....."
+def test_blank_squares_shown_as_dots_and_missing_clue_blank(uc, puzzles):
+    puzzles["a"], puzzles["b"] = Puzzle(Grid(5)), Puzzle(Grid(5))
+    puzzles["b"].set_text(1, "A", "AB")
+    diff = uc.compare_puzzles(1, db("a"), db("b"))
+    assert diff[:2] == ["-1A .....", "+1A AB..."]
 
 
 def test_different_sizes_raise(uc, puzzles):
@@ -260,3 +259,42 @@ def test_version_of_unknown_puzzle_raises(uc):
     make_versioned(uc, clue_versions("one"))
     with pytest.raises(PuzzleCompareError, match="Cannot load"):
         uc.compare_puzzles(1, PuzzleSource.parse("nope@1"), db("v"))
+
+
+def test_unsaved_changes_none(uc):
+    assert uc.unsaved_changes(1, "a", "b") == []
+
+
+def test_unsaved_changes_title_circle_and_clue(uc, puzzles):
+    new = puzzles["b"]
+    seq = min(new.across_words)
+    word = new.across_words[seq]
+    old_clue = word.get_clue()
+    word.set_clue("A new clue")
+    new.title = "New title"
+    r, c = next(iter(word.cell_iterator()))
+    new.toggle_circle(r, c)
+
+    diff = uc.unsaved_changes(1, "a", "b")
+
+    assert "+Title: New title" in diff
+    assert f"+Circle at row {r} col {c}" in diff
+    assert any(x.startswith(f"+{seq}A ") and x.endswith("A new clue") for x in diff)
+    assert any(x.startswith(f"-{seq}A ") and x.endswith(old_clue or "") for x in diff)
+
+
+def test_unsaved_changes_with_different_grids(uc, puzzles):
+    old = Puzzle(Grid(5))
+    new = Puzzle(Grid(5))
+    new.toggle_black_cell(1, 1)
+    puzzles["a"], puzzles["b"] = old, new
+
+    diff = uc.unsaved_changes(1, "a", "b")
+
+    # Blank words that appear or vanish with the grid edit are left out
+    assert diff == ["+Black square at row 1 col 1", "+Black square at row 5 col 5"]
+
+
+def test_unsaved_changes_missing_puzzle(uc):
+    with pytest.raises(PuzzleCompareError):
+        uc.unsaved_changes(1, "nope", "b")

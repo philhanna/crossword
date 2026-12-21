@@ -23,6 +23,7 @@ from crossword.http_server.schemas import (
     SwapWordsBody,
 )
 from crossword.ports.persistence_port import PersistenceError, PuzzleNotFoundError
+from crossword.usecases.compare_use_cases import PuzzleCompareError
 
 router = APIRouter(tags=["puzzles"])
 
@@ -66,6 +67,16 @@ def delete_puzzle(name: str, app: Container, user_id: UserId):
     with puzzle_errors(name):
         app.puzzle_uc.delete_puzzle(user_id, name)
     return {"status": "deleted", "name": name}
+
+
+@router.get("/api/puzzles/{name}/changes")
+def get_unsaved_changes(name: str, against: str, app: Container, user_id: UserId):
+    """Return what saving this working copy over the puzzle 'against' would change."""
+    try:
+        changes = app.compare_uc.unsaved_changes(user_id, against, name)
+    except PuzzleCompareError as e:
+        raise ApiError(404, str(e))
+    return {"changes": changes}
 
 
 @router.post("/api/puzzles/{name}/copy")

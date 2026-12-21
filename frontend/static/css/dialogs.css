@@ -140,3 +140,35 @@
 .panel-message::before, .panel-message::after { content: ""; display: table; clear: both; }
 
 .chooser-heading { color: #757575; }
+
+/* =========================================================
+   Unsaved changes, shown in the save dialog
+   ========================================================= */
+
+.dialog-card.dialog-wide {
+  width: 640px !important;
+}
+
+.diff-view {
+  max-height: 40vh;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+}
+
+.diff-view div {
+  padding: 1px 6px;
+}
+
+.diff-old {
+  color: #82071e;
+  background: #ffebe9;
+}
+
+.diff-new {
+  color: #116329;
+  background: #dafbe1;
+}

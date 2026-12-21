@@ -31,35 +31,36 @@ Modules: `puzzle_routes.py`
 
 | Method | Path | Handler |
 |--------|------|---------|
-| GET | `/api/dashboard` | [get_dashboard](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L30) |
-| GET | `/api/puzzles` | [list_puzzles](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L36) |
-| POST | `/api/puzzles` | [create_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L43) |
-| GET | `/api/puzzles/{name}` | [load_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L55) |
-| DELETE | `/api/puzzles/{name}` | [delete_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L63) |
-| POST | `/api/puzzles/{name}/copy` | [copy_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L71) |
-| POST | `/api/puzzles/{name}/rename` | [rename_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L88) |
-| GET | `/api/puzzles/{name}/state` | [get_puzzle_state](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L97) |
-| PUT | `/api/puzzles/{name}/state` | [set_puzzle_state](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L105) |
-| GET | `/api/puzzles/{name}/state/history` | [get_puzzle_state_history](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L120) |
-| POST | `/api/puzzles/{name}/state/history/{history_id}/restore` | [restore_puzzle_from_history](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L128) |
-| POST | `/api/puzzles/{name}/open` | [open_puzzle_for_editing](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L142) |
-| POST | `/api/puzzles/{name}/mode/grid` | [switch_to_grid_mode](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L150) |
-| POST | `/api/puzzles/{name}/mode/puzzle` | [switch_to_puzzle_mode](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L158) |
-| PUT | `/api/puzzles/{name}/title` | [set_puzzle_title](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L166) |
-| PUT | `/api/puzzles/{name}/grid/cells/{r}/{c}` | [toggle_black_cell](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L174) |
-| POST | `/api/puzzles/{name}/grid/rotate` | [rotate_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L182) |
-| POST | `/api/puzzles/{name}/grid/generate` | [generate_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L190) |
-| POST | `/api/puzzles/{name}/grid/undo` | [undo_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L206) |
-| POST | `/api/puzzles/{name}/grid/redo` | [redo_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L214) |
-| PUT | `/api/puzzles/{name}/cells/{r}/{c}` | [set_cell_letter](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L222) |
-| PUT | `/api/puzzles/{name}/cells/{r}/{c}/circle` | [toggle_circle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L232) |
-| POST | `/api/puzzles/{name}/undo` | [undo_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L280) |
-| POST | `/api/puzzles/{name}/redo` | [redo_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L288) |
-| POST | `/api/puzzles/{name}/clear` | [clear_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L296) |
-| POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L304) |
-| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L320) |
-| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L327) |
-| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L334) |
+| GET | `/api/dashboard` | [get_dashboard](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L31) |
+| GET | `/api/puzzles` | [list_puzzles](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L37) |
+| POST | `/api/puzzles` | [create_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L44) |
+| GET | `/api/puzzles/{name}` | [load_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L56) |
+| DELETE | `/api/puzzles/{name}` | [delete_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L64) |
+| GET | `/api/puzzles/{name}/changes?against=` | [get_unsaved_changes](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L72) |
+| POST | `/api/puzzles/{name}/copy` | [copy_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L82) |
+| POST | `/api/puzzles/{name}/rename` | [rename_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L99) |
+| GET | `/api/puzzles/{name}/state` | [get_puzzle_state](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L108) |
+| PUT | `/api/puzzles/{name}/state` | [set_puzzle_state](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L116) |
+| GET | `/api/puzzles/{name}/state/history` | [get_puzzle_state_history](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L131) |
+| POST | `/api/puzzles/{name}/state/history/{history_id}/restore` | [restore_puzzle_from_history](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L139) |
+| POST | `/api/puzzles/{name}/open` | [open_puzzle_for_editing](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L153) |
+| POST | `/api/puzzles/{name}/mode/grid` | [switch_to_grid_mode](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L161) |
+| POST | `/api/puzzles/{name}/mode/puzzle` | [switch_to_puzzle_mode](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L169) |
+| PUT | `/api/puzzles/{name}/title` | [set_puzzle_title](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L177) |
+| PUT | `/api/puzzles/{name}/grid/cells/{r}/{c}` | [toggle_black_cell](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L185) |
+| POST | `/api/puzzles/{name}/grid/rotate` | [rotate_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L193) |
+| POST | `/api/puzzles/{name}/grid/generate` | [generate_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L201) |
+| POST | `/api/puzzles/{name}/grid/undo` | [undo_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L217) |
+| POST | `/api/puzzles/{name}/grid/redo` | [redo_grid](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L225) |
+| PUT | `/api/puzzles/{name}/cells/{r}/{c}` | [set_cell_letter](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L233) |
+| PUT | `/api/puzzles/{name}/cells/{r}/{c}/circle` | [toggle_circle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L243) |
+| POST | `/api/puzzles/{name}/undo` | [undo_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L291) |
+| POST | `/api/puzzles/{name}/redo` | [redo_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L299) |
+| POST | `/api/puzzles/{name}/clear` | [clear_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L307) |
+| POST | `/api/puzzles/{name}/autofill` | [autofill_puzzle](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L315) |
+| GET | `/api/puzzles/{name}/preview` | [get_puzzle_preview](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L331) |
+| GET | `/api/puzzles/{name}/stats` | [get_puzzle_stats](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L338) |
+| GET | `/api/puzzles/{name}/fill-order` | [get_fill_order](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L345) |
 
 ## Attachments
 
@@ -82,9 +83,9 @@ Modules: `puzzle_routes.py`, `word_routes.py`
 
 | Method | Path | Handler |
 |--------|------|---------|
-| POST | `/api/puzzles/{name}/words/swap` | [swap_words](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L240) |
-| GET | `/api/puzzles/{name}/words/{seq}/{direction}` | [get_word_at](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L252) |
-| PUT | `/api/puzzles/{name}/words/{seq}/{direction}` | [set_word_clue](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L266) |
+| POST | `/api/puzzles/{name}/words/swap` | [swap_words](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L251) |
+| GET | `/api/puzzles/{name}/words/{seq}/{direction}` | [get_word_at](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L263) |
+| PUT | `/api/puzzles/{name}/words/{seq}/{direction}` | [set_word_clue](https://github.com/philhanna/crossword/blob/main/crossword/http_server/puzzle_routes.py#L277) |
 | GET | `/api/words/suggestions?pattern=` | [get_suggestions](https://github.com/philhanna/crossword/blob/main/crossword/http_server/word_routes.py#L14) |
 | GET | `/api/puzzles/{name}/words/{seq}/{direction}/constraints` | [get_word_constraints](https://github.com/philhanna/crossword/blob/main/crossword/http_server/word_routes.py#L43) |
 | GET | `/api/puzzles/{name}/words/{seq}/{direction}/suggestions` | [get_ranked_suggestions](https://github.com/philhanna/crossword/blob/main/crossword/http_server/word_routes.py#L51) |
