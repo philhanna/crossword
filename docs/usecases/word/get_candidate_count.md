@@ -6,7 +6,7 @@
 - **Main Flow:**
   1. Calling code (the fill-order ranking) passes a word.
   2. System works out the crossing constraints.
-  3. System finds the matching words and removes duplicates and words below the minimum score.
+  3. System finds the matching words and removes duplicates and words below the minimum score (unless that would leave none).
   4. System returns the count.
 - **Success Outcome:** A number is returned. The puzzle is not changed; the cache, if given, is filled.
 - **Alternate Flows:**

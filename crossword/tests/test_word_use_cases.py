@@ -652,6 +652,23 @@ class TestMinScore:
     def test_zero_means_no_minimum(self, scored_uc):
         assert scored_uc.get_suggestions("A....", min_score=0) == ["APPLE", "AMPLE", "ANKLE"]
 
+    def test_default_that_would_hide_every_match_is_ignored(self, mock_word_list):
+        mock_word_list.get_matches.return_value = ["BONA", "DONA"]
+        mock_word_list.get_score.return_value = 50
+        uc = WordUseCases(mock_word_list, min_word_score=60)
+        word = _make_mock_word("    ", 4, (1, 1), [], [])
+
+        assert uc.get_suggestions(".ONA") == ["BONA", "DONA"]
+        assert [s["word"] for s in uc.get_ranked_suggestions(word)] == ["BONA", "DONA"]
+        assert uc.get_candidate_count(word) == 2
+
+    def test_explicit_minimum_is_strict(self, mock_word_list):
+        mock_word_list.get_matches.return_value = ["BONA", "DONA"]
+        mock_word_list.get_score.return_value = 50
+        uc = WordUseCases(mock_word_list)
+
+        assert uc.get_suggestions(".ONA", min_score=60) == []
+
 
 class TestCandidateCountMatchesSuggestions:
     """The Fill Order candidate count equals the number of suggestions shown"""

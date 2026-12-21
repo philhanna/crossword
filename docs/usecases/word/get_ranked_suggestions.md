@@ -7,7 +7,7 @@
   1. Constructor asks for suggestions, optionally with a pattern and minimum score (`GET /api/puzzles/{name}/words/{seq}/{direction}/suggestions`).
   2. System works out the crossing constraints.
   3. System finds the words that fit them. A regular-expression pattern filters the result further.
-  4. System removes duplicates of other words in the puzzle and scored words below the minimum score.
+  4. System removes duplicates of other words in the puzzle and scored words below the minimum score. If the default minimum would leave nothing, it is not applied.
   5. System sorts by crossing score, then word-list score, highest first.
   6. System returns each word with its `score` and `quality`.
 - **Success Outcome:** A ranked list is returned, possibly empty. The puzzle is not changed.

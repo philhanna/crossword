@@ -6,6 +6,11 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+### Fixed
+
+- Suggest no longer reports "No matches found" when every word that fits is
+  scored below `min_word_score`; those words are now listed (#253)
+
 ## [6.10.0] - 2026-12-20
 
 ### Added

@@ -20,8 +20,9 @@ class WordUseCases:
     Orchestrates word operations via the word list port.
 
     Constructor injection: takes a WordListPort instance. min_word_score is
-    the default lowest score a scored word may have and still be suggested;
-    a call can override it with its own min_score.
+    the default lowest score a scored word may have and still be suggested,
+    unless that would leave nothing to suggest; a call can override it with its
+    own min_score, which is always applied.
     """
 
     def __init__(self, word_list: WordListPort, min_word_score: float = 0):
@@ -47,7 +48,8 @@ class WordUseCases:
                 what keeps a free-form search scoped to one puzzle slot.
             min_score: Lowest score a scored word may have and still be
                 returned. Unscored words are always returned. None uses
-                the default given to the constructor.
+                the default given to the constructor, which is ignored if no
+                match would pass it.
 
         Returns:
             List of matching words (lowercase), or empty list if no matches
@@ -69,8 +71,15 @@ class WordUseCases:
         return self._filter_by_score(matches, min_score)
 
     def _filter_by_score(self, words: list[str], min_score: float = None) -> list[str]:
-        """Leave out scored words below min_score (the default if None)."""
-        if min_score is None:
+        """
+        Leave out scored words below min_score.
+
+        If min_score is None, the default applies, but only while at least one
+        word passes it: a slot with nothing but low-scored words still has
+        matches, so all of them are returned.
+        """
+        is_default = min_score is None
+        if is_default:
             min_score = self.min_word_score
         if not min_score:
             return words
@@ -79,6 +88,8 @@ class WordUseCases:
             score = self.word_list.get_score(word)
             if score is None or score >= min_score:
                 kept.append(word)
+        if is_default and not kept:
+            return words
         return kept
 
     def get_all_words(self) -> list[str]:
@@ -212,7 +223,8 @@ class WordUseCases:
                 or an arbitrary regex (e.g. "C[AEIOU]T")
             min_score: Lowest score a scored word may have and still be
                 suggested; unscored words always are. None uses the default
-                given to the constructor.
+                given to the constructor, which is ignored if no candidate
+                would pass it.
 
         Candidates that duplicate or are a near-duplicate (e.g. plural) of
         another complete word already elsewhere in the puzzle are left out.

@@ -105,11 +105,11 @@ changes to expect it.
 **A new setting, `min_word_score`.** It sits next to `word_file` in the config
 file and on the Settings page. The default is 0, which means no filtering.
 The minimum may be a decimal. It is a *default*: the word list keeps every
-word, and the minimum is applied when words are suggested or autofilled. The
-word editor has a **Min score** box beside the Suggest button that overrides the
-default for that search (blank uses the default; 0 means no minimum). Crossing
-constraints and candidate counts still count every word. Autofill always uses
-the configured default. Like `word_file`, the default is read when the server
+word, and the minimum is applied when words are suggested or autofilled. When
+every word that fits a slot is below the default minimum, the suggestions show
+them all instead of showing nothing, and the slot's candidate count includes
+them. Autofill never uses them; its minimum can be lowered for the session from
+the Autofill menu. Crossing constraints still count every word. Like `word_file`, the default is read when the server
 starts, so changing it needs a restart.
 
 **Unscored words are never filtered out.** The minimum applies only to words
