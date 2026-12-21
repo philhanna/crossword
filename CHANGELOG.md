@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
-## [Unreleased]
+## [6.11.1] - 2026-12-20
 
 ### Fixed
 
@@ -589,6 +589,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.11.1]: https://github.com/philhanna/crossword/compare/6.11.0...6.11.1
 [6.11.0]: https://github.com/philhanna/crossword/compare/6.10.0...6.11.0
 [6.10.0]: https://github.com/philhanna/crossword/compare/6.9.2...6.10.0
 [6.9.2]: https://github.com/philhanna/crossword/compare/6.9.1...6.9.2
