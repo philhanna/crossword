@@ -4,7 +4,7 @@
 - **Goal:** Find words for every unfinished slot, or for the slots in one area.
 - **Preconditions:** A puzzle is in memory and a word list is loaded. No `user_id` is needed.
 - **Main Flow:**
-  1. Calling code (`PuzzleUseCases.autofill`) passes the puzzle, with an optional time limit (default 10 seconds), seed, area and minimum word score (default: the `min_word_score` setting).
+  1. Calling code (`PuzzleUseCases.autofill`) passes the puzzle, with an optional time limit (default 15 seconds), seed, area and minimum word score (default: the `min_word_score` setting).
   2. System checks the area and picks the words to fill: the incomplete ones with a blank square in the area.
   3. System checks that no locked word would need letters and that each affected slot has a candidate.
   4. System searches, filling the most constrained slot first and restarting in a new order when stuck.

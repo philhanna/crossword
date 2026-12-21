@@ -123,7 +123,7 @@ The checks made before searching change as follows:
 | The same problems in words the fill does not reach | Ignored |
 
 If the search itself fails, the message names the area, for example: *"No fill
-found for the selected area in 10 seconds. The hardest spot was 3-Down..."*
+found for the selected area in 15 seconds. The hardest spot was 3-Down..."*
 The hardest spot may be a crossing word outside the rectangle, which tells the
 user that the area's edge is what is causing the trouble.
 
@@ -220,5 +220,5 @@ in place; Undo removes them.
 1. **Menu, not a second button.** Area fill is a choice under **Autofill**.
    This keeps the toolbar short, at the cost of a second click for
    whole-puzzle autofill.
-2. **Same time limit.** An area fill gets the same 10 seconds as a whole
+2. **Same time limit.** An area fill gets the same 15 seconds as a whole
    puzzle.

@@ -13,7 +13,7 @@ editor toolbar. Where the result differs from the plan below:
   order, allowing twice as many tries each time, until the time limit. This
   rescues runs that made a bad early choice and then spent the whole time
   digging around its consequences. Without it, a hard 15×15 grid could eat
-  the full 10 seconds.
+  the full 15 seconds.
 - **Word lookup is faster than first planned.** Rather than first measuring,
   the "which words have letter X in position N" lookup from *Speed notes* was
   built from the start: for each word length, each (position, letter) pair is
@@ -21,7 +21,7 @@ editor toolbar. Where the result differs from the plan below:
   constraints is a single "and".
 - **Failure messages tell three cases apart:** a slot with no possible words
   from the start ("No words fit 7-Across as it stands"), a search that ran
-  out of time ("No fill found in 10 seconds"), and a search that tried every
+  out of time ("No fill found in 15 seconds"), and a search that tried every
   possibility ("No fill is possible with this word list and the words already
   placed"). Each names the hardest spot where it can.
 - **A locked word with blanks** is reported up front, since autofill is not
@@ -33,8 +33,8 @@ editor toolbar. Where the result differs from the plan below:
   redo swap the stored texts with the current ones.
 
 Rough timing on a 368,000-word list: most 11×11 to 15×15 grids from the
-random grid generator fill in under a second; a minority take the whole
-10 seconds and give up.
+random grid generator fill in under a second; a minority run to the
+time limit and give up.
 
 ## The problem this solves
 
@@ -62,7 +62,7 @@ couldn't.
     typed all those words yourself, and a single **Undo** takes all of them
     back out again.
   - **It failed.** The puzzle is left exactly as it was, and a message says
-    why, for example: *"No fill found in 10 seconds. The hardest spot was
+    why, for example: *"No fill found in 15 seconds. The hardest spot was
     14-Down (pattern `C.T..R`, 3 candidates)."* Nothing half-filled is ever
     left behind.
 - Clicking Autofill again after a success is not needed; clicking it again
@@ -135,7 +135,7 @@ If the search fails, the real puzzle was never touched, which is how
 ### Time limit
 
 Some grids simply cannot be filled from a given word list, and the search
-can't always tell quickly. So there is a cap: **10 seconds** by default
+can't always tell quickly. So there is a cap: **15 seconds** by default
 (adjustable later). When the cap is hit the search gives up and reports
 failure. The cap is a plain time check inside the search loop — no extra
 threads or background jobs in the first version.
@@ -239,7 +239,7 @@ Using pytest, with a tiny made-up word list so results are predictable:
 
 ## Open questions
 
-1. **Time limit default.** 10 seconds is a guess; try it on real puzzles
+1. **Time limit default.** 15 seconds is a guess; try it on real puzzles
    from `samples/` and adjust.
 2. **Random or alphabetical order?** Random gives variety on retry but makes
    a failing case harder to reproduce. Proposal: random, with the random

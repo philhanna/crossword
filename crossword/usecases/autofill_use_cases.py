@@ -21,7 +21,7 @@ from crossword.domain.word import Word
 from crossword.domain.word_similarity import find_duplicate
 from crossword.ports.word_list_port import DEFAULT_SCORE, WordListPort
 
-DEFAULT_TIME_LIMIT = 10.0
+DEFAULT_TIME_LIMIT = 15.0
 
 # Words are tried best first, but words whose scores fall in the same band of
 # this many points are tried in random order, so that a retry can differ

@@ -670,7 +670,7 @@ class PuzzleUseCases:
         Args:
             user_id: The user who owns this puzzle
             name: Name/identifier for the puzzle
-            time_limit: Seconds to search before giving up (default 10)
+            time_limit: Seconds to search before giving up (default 15)
             seed: Random seed, to repeat a run
             area: Fill only the words with a blank square in this part of the
                 grid; fill the whole puzzle if None
