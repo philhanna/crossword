@@ -1,5 +1,8 @@
 """Dashboard: the puzzle list, its tabs and sorting, state changes and history."""
 
+from datetime import datetime, timezone
+
+import pytest
 from playwright.sync_api import expect
 
 from crossword.tests.frontend.helpers import (
@@ -86,6 +89,17 @@ def test_change_state_from_dashboard(app_page, api):
     expect(page.locator("#state-dialog")).to_be_hidden()
     expect(page.locator(".dash-card-3 .dash-card-title")).to_have_text("SUBMITTED (2)")
     assert api.call("GET", "/api/puzzles/alpha/state")["publisher"] == "WSJ"
+
+
+@pytest.mark.browser_context_args(timezone_id="America/New_York")
+def test_state_date_defaults_to_the_local_date(app_page, api):
+    page = app_page
+    seed(api, page)
+
+    # 9:30 pm on the 20th in New York is already the 21st in GMT
+    page.clock.set_fixed_time(datetime(2026, 12, 21, 2, 30, tzinfo=timezone.utc))
+    page.locator("[data-dash-state='bravo']").select_option("submitted")
+    expect(page.locator("#state-dialog-date")).to_have_value("2026-12-20")
 
 
 def test_cancelling_state_change_reverts_dropdown(app_page, api):

@@ -37,7 +37,7 @@ function openStateDialog(row, newState, selectEl) {
     const pubInput = document.getElementById('state-dialog-publisher');
     pubInput.value = row.publisher || '';
     const dateInput = document.getElementById('state-dialog-date');
-    dateInput.value = new Date().toISOString().slice(0, 10);
+    dateInput.value = _localToday();
 
     document.getElementById('state-dialog-error').textContent = '';
 
@@ -50,6 +50,14 @@ function openStateDialog(row, newState, selectEl) {
     document.getElementById('state-dialog-close').onclick = cancel;
 
     showElement('state-dialog');
+}
+
+// Today as YYYY-MM-DD in the user's time zone (toISOString would give GMT's)
+function _localToday() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 function _dashUpdateStateDialogFields() {

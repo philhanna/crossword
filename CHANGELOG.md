@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning],
 and the format is based on [Keep a Changelog].
 
+## [Unreleased]
+
+### Fixed
+
+- The change-state dialog defaults to today's local date, not the date in GMT,
+  which in the evening west of Greenwich is tomorrow
+
 ## [6.11.0] - 2026-12-20
 
 ### Added
