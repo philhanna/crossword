@@ -262,7 +262,7 @@ def test_version_of_unknown_puzzle_raises(uc):
 
 
 def test_unsaved_changes_none(uc):
-    assert uc.unsaved_changes(1, "a", "b") == []
+    assert uc.unsaved_changes(1, "a", "b") == {"summary": [], "changes": []}
 
 
 def test_unsaved_changes_title_circle_and_clue(uc, puzzles):
@@ -275,8 +275,14 @@ def test_unsaved_changes_title_circle_and_clue(uc, puzzles):
     r, c = next(iter(word.cell_iterator()))
     new.toggle_circle(r, c)
 
-    diff = uc.unsaved_changes(1, "a", "b")
+    result = uc.unsaved_changes(1, "a", "b")
+    diff = result["changes"]
 
+    assert result["summary"] == [
+        'Changed the title to "New title"',
+        "Added 1 circle",
+        f"Reworded 1 clue ({seq}A)",
+    ]
     assert "+Title: New title" in diff
     assert f"+Circle at row {r} col {c}" in diff
     assert any(x.startswith(f"+{seq}A ") and x.endswith("A new clue") for x in diff)
@@ -289,8 +295,10 @@ def test_unsaved_changes_with_different_grids(uc, puzzles):
     new.toggle_black_cell(1, 1)
     puzzles["a"], puzzles["b"] = old, new
 
-    diff = uc.unsaved_changes(1, "a", "b")
+    result = uc.unsaved_changes(1, "a", "b")
+    diff = result["changes"]
 
+    assert result["summary"] == ["Changed the black squares (2 added)"]
     # Blank words that appear or vanish with the grid edit are left out
     assert diff == ["+Black square at row 1 col 1", "+Black square at row 5 col 5"]
 

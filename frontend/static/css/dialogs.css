@@ -149,6 +149,11 @@
   width: 640px !important;
 }
 
+.change-summary {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
 .diff-view {
   max-height: 40vh;
   overflow-y: auto;

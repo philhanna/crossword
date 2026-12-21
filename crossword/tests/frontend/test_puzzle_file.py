@@ -26,6 +26,9 @@ def test_save_with_comment(app_page, api):
 
     menu(page, "Puzzle", "#menu-puzzle-save")
     expect(page.locator("#ib-label")).to_have_text("What changed?")
+    expect(page.locator(".change-summary")).to_contain_text("answer")
+    expect(page.locator(".diff-view")).to_be_hidden()
+    page.get_by_text("Show details").click()
     expect(page.locator(".diff-new", has_text="1A ABCDE")).to_be_visible()
     answer_input_box(page, "Filled 1 Across")
     expect_message(page, "Puzzle five saved.")

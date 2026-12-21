@@ -204,18 +204,25 @@ async function _settleBeforeSavePrompt() {
     }
 }
 
-// The diff against the saved puzzle, as HTML for the save dialog. It is only
-// an aid to writing the comment, so a failure to fetch it doesn't stop a save.
+// What changed since the last save, as HTML for the save dialog: a summary,
+// with the literal diff behind a toggle. It is only an aid to writing the
+// comment, so a failure to fetch it doesn't stop a save.
 async function _changesHtml(wn, name) {
-    let changes;
+    let summary, changes;
     try {
-        ({ changes } = await apiFetch('GET',
+        ({ summary, changes } = await apiFetch('GET',
             `/api/puzzles/${encodeURIComponent(wn)}/changes?against=${encodeURIComponent(name)}`));
     } catch (e) { return ''; }
     if (!changes.length) return 'No differences from the saved version.';
     const lines = changes.map(line =>
         `<div class="${line.startsWith('-') ? 'diff-old' : 'diff-new'}">${escapeHtml(line)}</div>`);
-    return `<div class="diff-view">${lines.join('')}</div>`;
+    const items = summary.map(sentence => `<li>${escapeHtml(sentence)}</li>`);
+    return `
+      <ul class="change-summary">${items.join('')}</ul>
+      <details>
+        <summary>Show details</summary>
+        <div class="diff-view">${lines.join('')}</div>
+      </details>`;
 }
 
 async function do_puzzle_save_as() {

@@ -154,6 +154,9 @@ def test_restore_from_history(app_page, api):
     # The restored version differs from the saved one, so it can be saved as is
     expect(page.locator(".save-status")).to_have_text("● Unsaved")
     menu(page, "Puzzle", "#menu-puzzle-save")
+    expect(page.locator(".change-summary")).to_contain_text("answer")
+    expect(page.locator(".diff-view")).to_be_hidden()
+    page.get_by_text("Show details").click()
     expect(page.locator(".diff-new", has_text="1A AAAAA")).to_be_visible()
     answer_input_box(page, "Back to the first version")
     expect_message(page, "Puzzle five saved.")

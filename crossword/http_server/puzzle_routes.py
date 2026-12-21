@@ -73,10 +73,9 @@ def delete_puzzle(name: str, app: Container, user_id: UserId):
 def get_unsaved_changes(name: str, against: str, app: Container, user_id: UserId):
     """Return what saving this working copy over the puzzle 'against' would change."""
     try:
-        changes = app.compare_uc.unsaved_changes(user_id, against, name)
+        return app.compare_uc.unsaved_changes(user_id, against, name)
     except PuzzleCompareError as e:
         raise ApiError(404, str(e))
-    return {"changes": changes}
 
 
 @router.post("/api/puzzles/{name}/copy")

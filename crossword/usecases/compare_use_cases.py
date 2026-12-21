@@ -5,7 +5,7 @@ Compare use cases — show the differences between two puzzles.
 Public interface:
   compare_puzzles(user_id, first, second) -> list[str]
   list_versions(user_id, name) -> list[dict]
-  unsaved_changes(user_id, saved_name, working_name) -> list[str]
+  unsaved_changes(user_id, saved_name, working_name) -> dict
 """
 
 from crossword import Puzzle
@@ -13,6 +13,7 @@ from crossword.ports.import_port import PuzzleImportError
 from crossword.ports.persistence_port import PersistencePort, PersistenceError
 from crossword.usecases.import_use_cases import ImportUseCases
 from crossword.usecases.puzzle_source import PuzzleSource
+from crossword.usecases.change_summary import summarize_changes
 
 
 class PuzzleCompareError(Exception):
@@ -92,9 +93,9 @@ class CompareUseCases:
             for i, h in enumerate(rows, start=1)
         ]
 
-    def unsaved_changes(self, user_id: int, saved_name: str, working_name: str) -> list[str]:
+    def unsaved_changes(self, user_id: int, saved_name: str, working_name: str) -> dict:
         """
-        Return the changed lines that saving a working copy would make.
+        Describe what saving a working copy would change.
 
         Unlike compare_puzzles, the two grids may differ. Words are matched
         by direction and starting square, so a word that was only renumbered
@@ -106,9 +107,11 @@ class CompareUseCases:
             working_name: The working copy about to be saved over it
 
         Returns:
-            Lines starting with '-' (saved version only) or '+' (working copy
-            only): grid size, title, black squares, circles, then words.
-            Empty if nothing differs.
+            Dict of two lists, both empty if nothing differs:
+                summary: one plain-English sentence per kind of change
+                changes: lines starting with '-' (saved version only) or '+'
+                    (working copy only): grid size, title, black squares,
+                    circles, then words
 
         Raises:
             PuzzleCompareError: If either puzzle cannot be loaded
@@ -125,7 +128,7 @@ class CompareUseCases:
         diff += self._square_changes("Black square", old.black_cells, new.black_cells)
         diff += self._square_changes("Circle", old.circled_cells, new.circled_cells)
         diff += self._text_changes(old, new, show_locks=True)
-        return diff
+        return {"summary": summarize_changes(old, new), "changes": diff}
 
     @staticmethod
     def _square_changes(label, old_cells, new_cells) -> list[str]:
