@@ -6,6 +6,16 @@ and the format is based on [Keep a Changelog].
 
 ## [Unreleased]
 
+## [6.10.0] - 2026-12-20
+
+### Added
+
+- Autofill can override the minimum word score for the session, from a new
+  Minimum score item on the Autofill menu. A fill that fails for want of
+  words offers to retry with a lower minimum
+- The autofill endpoint accepts an optional `min_score`, and `/api/config`
+  reports the configured default
+
 ## [6.9.2] - 2026-12-20
 
 ### Changed
@@ -557,6 +567,7 @@ and the format is based on [Keep a Changelog].
 
 [Semantic Versioning]: https://semver.org/
 [Keep a Changelog]: https://keepachangelog.com/
+[6.10.0]: https://github.com/philhanna/crossword/compare/6.9.2...6.10.0
 [6.9.2]: https://github.com/philhanna/crossword/compare/6.9.1...6.9.2
 [6.9.1]: https://github.com/philhanna/crossword/compare/6.9.0...6.9.1
 [6.9.0]: https://github.com/philhanna/crossword/compare/6.8.0...6.9.0
